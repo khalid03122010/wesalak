@@ -1,0 +1,30 @@
+<svg id="wesalukBrandSvg" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شعار تطبيق وصالك">
+                        <defs>
+                            <linearGradient id="wesalukBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#047857"/>
+                                <stop offset="55%" stop-color="#065f46"/>
+                                <stop offset="100%" stop-color="#022c22"/>
+                            </linearGradient>
+                            <linearGradient id="wesalukGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde68a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#d97706"/>
+                            </linearGradient>
+                            <linearGradient id="wesalukSoftLight" x1="50%" y1="0%" x2="50%" y2="100%">
+                                <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+                                <stop offset="100%" stop-color="#022c22" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="120" rx="28" fill="url(#wesalukBgGrad)"/>
+                        <circle cx="60" cy="48" r="46" fill="url(#wesalukSoftLight)"/>
+                        <path d="M24 94 V54 C24 33 42 20 60 15 C78 20 96 33 96 54 V94" fill="none" stroke="url(#wesalukGoldGrad)" stroke-width="2.2" stroke-opacity="0.45" stroke-linecap="round"/>
+                        <path d="M64 25 A8.5 8.5 0 1 0 71 36 A6.8 6.8 0 1 1 64 25 Z" fill="url(#wesalukGoldGrad)"/>
+                        <circle cx="52" cy="31" r="2.2" fill="#fde68a"/>
+                        <path d="M60 88 C47 79 34 78 25 82 V53 C35 49 48 51 60 61 C72 51 85 49 95 53 V82 C86 78 73 79 60 88 Z" fill="#ffffff" fill-opacity="0.96"/>
+                        <path d="M60 61 V88" stroke="#065f46" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M33 61 C41 59 49 60 55 65" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M33 69 C41 67 49 68 55 73" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M87 61 C79 59 71 60 65 65" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M87 69 C79 67 71 68 65 73" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M30 92 C44 101 76 101 90 92" fill="none" stroke="url(#wesalukGoldGrad)" stroke-width="4" stroke-linecap="round"/>
+                    </svg>

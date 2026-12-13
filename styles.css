@@ -1,0 +1,78 @@
+html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+            font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+        }
+        .font-quran {
+            font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+        }
+        .mushaf-verse-item {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+        }
+        @keyframes verse-hold-glow {
+            0% {
+                background-color: rgba(16, 185, 129, 0.08);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25);
+            }
+            100% {
+                background-color: rgba(16, 185, 129, 0.28);
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+            }
+        }
+        .verse-holding-anim {
+            animation: verse-hold-glow 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border-radius: 0.65rem;
+            padding: 1px 4px;
+        }
+        @keyframes modal-pop-in {
+            0% {
+                opacity: 0;
+                transform: scale(0.92) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: modal-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 9999px;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .pulse-effect::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 2px solid #10b981;
+            animation: pulse-ring 1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+/* إشعارات الأذان والتنبيهات اليومية */
+.adhan-live-banner {
+    animation: modal-pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

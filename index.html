@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="وصالك">
+    <title>وصالك | رفيقك اليومي للذكر والقرآن</title>
+    <!-- أيقونات الهوية البصرية الحصرية لتطبيق وصالك (داخل وخارج المتصفح وعلى الشاشة الرئيسية) -->
+    <link id="appFavicon" rel="icon" type="image/png" href="./icon-192.png">
+    <link id="appAppleIcon" rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <link id="appManifest" rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        if (window.tailwind) {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Tajawal', 'system-ui', '-apple-system', 'sans-serif'],
+                            quran: ['Amiri', 'Traditional Arabic', 'serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="bg-[#fcfbf8] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col pb-32">
+
+    <!-- الشريط العلوي -->
+    <header id="mainAppHeader" class="fixed top-0 inset-x-0 z-40 backdrop-blur-md bg-[#fcfbf8]/95 dark:bg-slate-900/95 border-b border-emerald-500/20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <!-- الشعار الحصري المبتكر لتطبيق وصالك -->
+                <div class="w-12 h-12 rounded-2xl overflow-hidden shadow-lg shadow-emerald-700/25 ring-1 ring-amber-300/30 shrink-0 flex items-center justify-center bg-emerald-900">
+                    <svg id="wesalukBrandSvg" viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شعار تطبيق وصالك">
+                        <defs>
+                            <linearGradient id="wesalukBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#047857"/>
+                                <stop offset="55%" stop-color="#065f46"/>
+                                <stop offset="100%" stop-color="#022c22"/>
+                            </linearGradient>
+                            <linearGradient id="wesalukGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde68a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#d97706"/>
+                            </linearGradient>
+                            <linearGradient id="wesalukSoftLight" x1="50%" y1="0%" x2="50%" y2="100%">
+                                <stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/>
+                                <stop offset="100%" stop-color="#022c22" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="120" rx="28" fill="url(#wesalukBgGrad)"/>
+                        <circle cx="60" cy="48" r="46" fill="url(#wesalukSoftLight)"/>
+                        <path d="M24 94 V54 C24 33 42 20 60 15 C78 20 96 33 96 54 V94" fill="none" stroke="url(#wesalukGoldGrad)" stroke-width="2.2" stroke-opacity="0.45" stroke-linecap="round"/>
+                        <path d="M64 25 A8.5 8.5 0 1 0 71 36 A6.8 6.8 0 1 1 64 25 Z" fill="url(#wesalukGoldGrad)"/>
+                        <circle cx="52" cy="31" r="2.2" fill="#fde68a"/>
+                        <path d="M60 88 C47 79 34 78 25 82 V53 C35 49 48 51 60 61 C72 51 85 49 95 53 V82 C86 78 73 79 60 88 Z" fill="#ffffff" fill-opacity="0.96"/>
+                        <path d="M60 61 V88" stroke="#065f46" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M33 61 C41 59 49 60 55 65" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M33 69 C41 67 49 68 55 73" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M87 61 C79 59 71 60 65 65" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M87 69 C79 67 71 68 65 73" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M30 92 C44 101 76 101 90 92" fill="none" stroke="url(#wesalukGoldGrad)" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-2xl font-extrabold bg-gradient-to-l from-emerald-700 to-teal-600 dark:from-emerald-400 dark:to-amber-300 bg-clip-text text-transparent">
+                            وصالك
+                        </h1>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">طمأنينة قلبك في كل حين</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="headerInstallAppBtn" onclick="promptInstallPwaApp()" class="hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition" title="تثبيت التطبيق على جهازك">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">تثبيت التطبيق</span>
+                </button>
+                <button type="button" onclick="openTasbihModal()"  class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition text-sm font-medium">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <span class="hidden sm:inline">السبحة</span>
+                </button>
+                <button type="button" onclick="openSettingsModal()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-emerald-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition relative" title="الإعدادات، العمل بدون إنترنت، والمحفوظات">
+                    <i class="fa-solid fa-gear"></i>
+                    <span id="offlinePendingBadge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-900"></span>
+                </button>
+                <button type="button" onclick="toggleDarkMode()" id="themeBtn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="تغيير المظهر">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="max-w-6xl mx-auto px-4 pb-2.5 overflow-x-auto">
+            <div class="flex gap-2 min-w-max">
+                <button type="button" onclick="switchTab('prayers')" id="tab-prayers" class="nav-tab active px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>مواقيت الصلاة</span>
+                </button>
+                <button type="button" onclick="switchTab('quran-audio')" id="tab-quran-audio" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-headphones"></i>
+                    <span>التلاوات الصوتية</span>
+                </button>
+                <button type="button" onclick="switchTab('mushaf')" id="tab-mushaf" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-book-quran"></i>
+                    <span>المصحف الشريف</span>
+                </button>
+                <button type="button" onclick="switchTab('hifz')" id="tab-hifz" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>الحفظ والتسميع</span>
+                </button>
+                <button type="button" onclick="switchTab('azkar')" id="tab-azkar" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-sun"></i>
+                    <span>أذكار الصباح والمساء</span>
+                </button>
+                <button type="button" onclick="switchTab('duas')" id="tab-duas" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-hands-praying"></i>
+                    <span>أدعية مختارة</span>
+                </button>
+                <button type="button" onclick="switchTab('hadith')" id="tab-hadith" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-scroll"></i>
+                    <span>أحاديث نبوية</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="mainContentContainer" class="flex-1 max-w-6xl w-full mx-auto px-4 pt-36 pb-5 flex flex-col overflow-x-clip">
+
+        <!-- 0. مواقيت الصلاة -->
+        <section id="section-prayers" class="tab-section flex flex-col">
+            <div class="rounded-3xl overflow-hidden bg-[#fcfbf8] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col h-[calc(100dvh-256px)] min-h-[410px]">
+                <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-3.5 sm:p-4 text-center shrink-0">
+                    <div class="flex items-center justify-between text-xs text-emerald-100 mb-1.5">
+                        <span id="prayerLocationBadge" class="px-3 py-1 rounded-full bg-white/15 font-bold">
+                            <i class="fa-solid fa-location-dot ml-1"></i> الكويت - الجابرية
+                        </span>
+                        <button type="button" onclick="openPrayerWidgetModal()" class="px-3 py-1 rounded-full bg-amber-400/25 hover:bg-amber-400/40 text-amber-100 font-bold transition"><i class="fa-solid fa-table-cells-large ml-1"></i> الويدجت</button>
+                        <button type="button" onclick="openSettingsModal()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 font-bold transition">
+                            <i class="fa-solid fa-sliders ml-1"></i> تغيير المنطقة
+                        </button>
+                    </div>
+                    <p id="nextPrayerSubtitle" class="text-sm font-bold text-emerald-100 mb-0.5">باقي على أذان المغرب</p>
+                    <div id="prayerCountdown" dir="ltr" class="text-4xl sm:text-5xl font-extrabold tracking-wider my-0.5">00:00:00</div>
+                    <div id="prayerDateSwitcherBar" class="grid grid-cols-[40px_1fr_40px] items-center text-xs text-emerald-100 mt-2 pt-2 border-t border-white/15 select-none">
+                        <button type="button" onclick="changePrayerDay(-1)" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center transition-all duration-150 shadow-sm cursor-pointer justify-self-start" title="اليوم السابق">
+                            <i class="fa-solid fa-chevron-right text-sm"></i>
+                        </button>
+                        <div class="text-center px-2">
+                            <div id="hijriDateText" class="font-bold text-sm"></div>
+                            <div id="gregorianDateText" class="text-xs text-emerald-200/90 mt-0.5"></div>
+                        </div>
+                        <button type="button" onclick="changePrayerDay(1)" class="w-10 h-10 rounded-2xl bg-white/15 hover:bg-white/25 active:scale-90 flex items-center justify-center transition-all duration-150 shadow-sm cursor-pointer justify-self-end" title="اليوم التالي">
+                            <i class="fa-solid fa-chevron-left text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="prayerTimesList" class="flex-1 min-h-0 flex flex-col divide-y-2 divide-slate-200/95 dark:divide-slate-800/95 bg-[#fcfbf8] dark:bg-slate-900"></div>
+            </div>
+        </section>
+
+        <!-- 1. التلاوات الصوتية -->
+        <section id="section-quran-audio" class="tab-section hidden">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 id="audioSectionHeading" class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <span class="w-2 h-7 bg-emerald-600 rounded-full inline-block"></span>
+                        المصحف المرتل بصوت الشيخ ياسر الدوسري
+                    </h2>
+                    <p id="audioSectionSubheading" class="text-sm text-slate-500 dark:text-slate-400 mt-1">اختر السورة للاستماع المباشر أو حفظها أوفلاين (رواية حفص عن عاصم)</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="relative w-full sm:w-72" id="reciterDropdownContainer">
+                        <button type="button" onclick="toggleReciterDropdown()" class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition flex items-center justify-between text-sm font-bold text-slate-800 dark:text-white shadow-sm">
+                            <span class="flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-microphone-lines text-emerald-600"></i>
+                                <span id="selectedReciterLabel">الشيخ ياسر الدوسري</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200" id="reciterDropdownArrow"></i>
+                        </button>
+
+                        <div id="reciterDropdownMenu" class="hidden absolute z-30 mt-2 w-full bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+                            <div class="p-2 border-b border-slate-100 dark:border-slate-800">
+                                <div class="relative">
+                                    <input type="text" id="reciterSearchInput" onkeyup="filterRecitersList()" placeholder="ابحث عن اسم الشيخ..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:border-emerald-500">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                                </div>
+                            </div>
+                            <div id="recitersOptionsList" class="max-h-60 overflow-y-auto p-1.5 space-y-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full sm:w-64">
+                        <input type="text" id="surahAudioSearch" onkeyup="filterAudioSurahs()" placeholder="ابحث عن اسم السورة..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500 text-sm">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="audioSurahsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 2. المصحف الشريف -->
+        <section id="section-mushaf" class="tab-section hidden">
+            <div id="mushafPageShell" class="rounded-3xl overflow-hidden bg-[#fbf8f1] dark:bg-slate-900 border border-emerald-700/20 shadow-md flex flex-col relative select-none">
+                <div id="mushafTopBar" class="bg-gradient-to-l from-emerald-800 via-emerald-900 to-slate-900 text-white px-3 py-2 flex items-center justify-between gap-2 transition-opacity duration-200 border-b border-emerald-600/30 shrink-0">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="exitMushafFullscreen()" id="mushafExitBtn" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition" title="الخروج من وضع ملء الشاشة">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <select id="mushafSurahSelect" onchange="goToMushafSurah(this.value)" class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-emerald-500/30 text-xs font-bold text-white focus:outline-none focus:border-emerald-400 max-w-[140px] sm:max-w-[200px]"></select>
+                        <button type="button" onclick="toggleMushafSearch()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-emerald-600 flex items-center justify-center text-xs transition" title="بحث عن آية أو كلمة">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+
+                    <div class="text-right leading-tight flex-1 min-w-0 px-1">
+                        <div id="mushafHeading" class="text-xs sm:text-sm font-extrabold truncate">سورة الفاتحة</div>
+                        <div id="mushafPageInfo" class="text-[11px] text-emerald-200/90 truncate">صفحة 1 ، جزء 1</div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" id="mushafBookmarkBtn" onclick="saveCurrentMushafBookmark()" class="w-8 h-8 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-amber-200 flex items-center justify-center text-sm transition" title="حفظ أو إلغاء حفظ الصفحة">
+                            <i id="mushafBookmarkIcon" class="fa-regular fa-bookmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط البحث عن آية أو كلمة -->
+                <div id="mushafSearchBar" class="hidden bg-emerald-950 text-white px-4 py-3 border-b border-emerald-800">
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="text"
+                            id="mushafVerseSearchInput"
+                            oninput="liveSearchMushafVerse()"
+                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchMushafVerse(); }"
+                            placeholder="اكتب كلمة أو جزءاً من آية للانتقال إلى صفحتها..."
+                            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-emerald-700 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400"
+                        >
+                        <button type="button" onclick="toggleSearchVerseAudioMode()" id="mushafSearchAudioBtn" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center transition shrink-0" title="تشغيل صوت الآية عند البحث بصوت الشيخ المختار">
+                            <i id="mushafSearchAudioIcon" class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button type="button" onclick="searchMushafVerse()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-bold transition">بحث</button>
+                        <button type="button" onclick="toggleMushafSearch()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs transition">إغلاق</button>
+                    </div>
+                    <div id="mushafSearchResults" class="mt-2.5 max-h-56 overflow-y-auto space-y-1.5 text-xs"></div>
+                    <audio id="mushafVerseAudioPlayer" preload="none"></audio>
+                </div>
+
+                <div id="mushafPageContentArea" class="flex-1 min-h-0 flex flex-col justify-center px-3.5 sm:px-8 py-2 font-quran text-[19px] sm:text-[22px] leading-[1.95] text-justify text-slate-900 dark:text-slate-100 overflow-hidden will-change-transform">
+                    <div class="flex flex-col items-center justify-center py-16 text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-700 mb-3"></i>
+                        <p class="font-sans text-sm">جاري تحميل صفحة المصحف...</p>
+                    </div>
+                </div>
+
+                <!-- بطاقة معاينة الصفحة أثناء تحريك السلايدر السفلي -->
+                <div id="mushafSliderPreviewBadge" class="hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 text-white border border-emerald-500/40 shadow-xl text-center pointer-events-none">
+                    <div id="mushafSliderPreviewPage" class="text-xs font-extrabold text-amber-300">صفحة 1</div>
+                    <div id="mushafSliderPreviewMeta" class="text-[11px] text-emerald-100 mt-0.5">سورة الفاتحة - الجزء 1</div>
+                </div>
+
+                <div id="mushafBottomSliderBar" ontouchstart="event.stopPropagation()" ontouchmove="event.stopPropagation()" ontouchend="event.stopPropagation()" class="bg-[#f4efe3]/95 dark:bg-slate-900/95 border-t border-emerald-800/15 dark:border-slate-800 px-4 py-2.5 flex items-center gap-3 shrink-0 z-20">
+                    <input type="range" id="mushafPageSlider" min="1" max="604" value="1" dir="rtl" oninput="previewMushafSlider(this.value)" onchange="goToMushafPage(this.value)" class="w-full h-1.5 bg-emerald-900/15 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-700 touch-none">
+                    <span id="mushafPageFraction" dir="ltr" class="text-xs font-bold text-emerald-900 dark:text-emerald-200 shrink-0">1 / 604</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. الحفظ والتسميع -->
+        <section id="section-hifz" class="tab-section hidden">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <h2 class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                            المُحفِّظ الذكي (التسميع الصوتي)
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">اقرأ الآيات بصوتك وسيتابع النظام معك، وعند الخطأ سيتوقف ويحدد الكلمة باللون الأحمر</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="hifzSurahSelect" onchange="loadHifzSurah(this.value)" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm focus:outline-none focus:border-emerald-500"></select>
+                        <button type="button" onclick="toggleHifzVisibility()" id="toggleHifzMaskBtn" class="px-3.5 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>إظهار الكلمات للمساعدة</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="hifzStatusBanner" class="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                        <span id="hifzMicIndicator" class="w-3 h-3 rounded-full bg-slate-400 shrink-0"></span>
+                        <span id="hifzStatusText">اضغط على «بدء التسميع» واقرأ الآيات بصوت واضح</span>
+                    </div>
+                    <span id="hifzProgressCounter" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 shrink-0">0 / 0</span>
+                </div>
+
+                <div id="hifzWordsContainer" class="mt-5 font-quran text-2xl sm:text-3xl leading-[2.6] text-justify p-5 sm:p-7 rounded-2xl bg-amber-50/30 dark:bg-slate-950/50 border border-amber-200/40 dark:border-slate-800 min-h-[240px] select-none">
+                    <div class="flex flex-col items-center justify-center py-10 text-slate-400 font-sans text-sm">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600 mb-2"></i>
+                        جاري تجهيز السورة للتسميع...
+                    </div>
+                </div>
+
+                <audio id="hifzCorrectionAudio" preload="none"></audio>
+            </div>
+        </section>
+
+        <!-- بانر مثبت لقسم الحفظ والتسميع فقط -->
+        <div id="hifzStickyBanner" class="hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-emerald-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <button type="button" onclick="toggleHifzListening()" id="hifzStartBtn" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-microphone"></i>
+                    <span>بدء التسميع</span>
+                </button>
+
+                <button type="button" onclick="skipHifzCurrentWord()" id="hifzSkipBtn" class="px-4 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-600/20 flex items-center gap-1.5 transition" title="تخطي الكلمة الحالية والمتابعة">
+                    <i class="fa-solid fa-forward-step"></i>
+                    <span>تخطي</span>
+                </button>
+
+                <button type="button" onclick="correctMistakeWithSheikh()" id="hifzCorrectBtn" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-500/20 flex items-center gap-2 transition">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <span id="hifzCorrectBtnLabel">تصحيح بصوت الشيخ</span>
+                </button>
+
+                <button type="button" onclick="resetHifzSession()" id="hifzResetBtn" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center gap-1.5 transition" title="إعادة من البداية">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>إعادة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. أذكار الصباح والمساء -->
+        <section id="section-azkar" class="tab-section hidden">
+            <div class="flex flex-col items-center text-center gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center justify-center gap-2">
+                        <span class="w-2 h-7 bg-amber-500 rounded-full inline-block"></span>
+                        حصن المسلم - الأذكار اليومية
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">اضغط على بطاقة الذكر لعدّ التكرار تلقائياً</p>
+                </div>
+                <div class="flex mx-auto bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <button type="button" onclick="filterAzkar('morning')" id="btn-azkar-morning" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-white transition flex items-center gap-2">
+                        <i class="fa-solid fa-sun"></i> أذكار الصباح
+                    </button>
+                    <button type="button" onclick="filterAzkar('evening')" id="btn-azkar-evening" class="px-5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
+                        <i class="fa-solid fa-moon"></i> أذكار المساء
+                    </button>
+                </div>
+            </div>
+            <div id="azkarContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- 5. أدعية مختارة -->
+        <section id="section-duas" class="tab-section hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                    <span class="w-2 h-7 bg-teal-600 rounded-full inline-block"></span>
+                    جوامع الدعاء من القرآن والسنة
+                </h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">أدعية مباركة يمكنك نسخها أو مشاركتها بضغطة زر</p>
+            </div>
+            <div id="duasContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- 6. أحاديث نبوية (موسوعة دواوين السنة النبوية المطهرة) -->
+        <section id="section-hadith" class="tab-section hidden">
+            <!-- واجهة عرض الكتب والمجموعات الحديثية -->
+            <div id="hadithBooksView">
+                <div class="rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-teal-950 text-white p-5 sm:p-6 mb-6 shadow-md border border-emerald-600/30">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-book-open"></i>
+                                <span>دواوين السنة النبوية المعتمدة</span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white">موسوعة الحديث النبوي الشريف</h2>
+                            <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">تصفح أمهات كتب السنة والأربعينيات الموثوقة، وابحث في الكتب أو داخل أحاديث كل كتاب</p>
+                        </div>
+
+                        <!-- شريط البحث العلوي عن الكتب -->
+                        <div class="relative w-full md:w-80 shrink-0">
+                            <input
+                                type="text"
+                                id="hadithBookSearchInput"
+                                oninput="filterHadithBooks()"
+                                placeholder="ابحث عن كتاب (البخاري، مسلم، الأربعون...)"
+                                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 text-slate-900 dark:text-white placeholder:text-slate-400 border border-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs sm:text-sm font-bold shadow-inner"
+                            >
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-emerald-700 dark:text-emerald-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- شبكة الكتب الحديثية -->
+                <div id="hadithBooksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- واجهة عرض أحاديث الكتاب المختار -->
+            <div id="hadithDetailsView" class="hidden">
+                <div class="rounded-3xl bg-white dark:bg-slate-900 border border-emerald-500/25 p-4 sm:p-5 mb-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="backToHadithBooks()" class="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-200 dark:border-emerald-800 flex items-center justify-center transition shrink-0" title="العودة إلى قائمة الكتب">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 id="selectedHadithBookTitle" class="text-lg sm:text-xl font-extrabold text-emerald-800 dark:text-emerald-300">صحيح البخاري</h3>
+                                    <span id="selectedHadithBookBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">أصح الكتب بعد كتاب الله</span>
+                                </div>
+                                <p id="selectedHadithBookAuthor" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">الإمام أبو عبد الله محمد بن إسماعيل البخاري</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <span id="hadithResultsCountBadge" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold border border-emerald-200/70 dark:border-emerald-800">
+                                0 حديث
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- زرار/شريط البحث العلوي داخل أحاديث الكتاب -->
+                    <div class="mt-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <div class="relative flex-1">
+                            <input
+                                type="text"
+                                id="hadithInsideSearchInput"
+                                oninput="onHadithInsideSearchInput()"
+                                placeholder="ابحث داخل أحاديث هذا الكتاب بكلمة أو رقم الحديث..."
+                                class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-emerald-500 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100"
+                            >
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-emerald-600 dark:text-emerald-400"></i>
+                        </div>
+                        <button type="button" onclick="clearHadithInsideSearch()" id="clearHadithSearchBtn" class="hidden px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 transition shrink-0">
+                            مسح البحث
+                        </button>
+                    </div>
+                </div>
+
+                <!-- قائمة الأحاديث -->
+                <div id="hadithContainer" class="space-y-4"></div>
+
+                <!-- زر تحميل المزيد من الأحاديث -->
+                <div id="hadithLoadMoreWrap" class="hidden mt-6 text-center">
+                    <button type="button" onclick="loadMoreHadithsPage()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-md shadow-emerald-600/20 inline-flex items-center gap-2 transition">
+                        <i class="fa-solid fa-angles-down"></i>
+                        <span id="hadithLoadMoreLabel">عرض المزيد من الأحاديث</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- بانر مشغل التلاوات الصوتية -->
+    <div id="audioPlayerBar" class="hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-emerald-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.08)] transition-transform duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 relative" id="playerIconBox">
+                    <i class="fa-solid fa-quran text-lg"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h4 id="currentSurahTitle" class="font-bold text-sm sm:text-base text-slate-800 dark:text-white truncate">سورة الفاتحة</h4>
+                    <p id="currentReciterTitle" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">الشيخ ياسر الدوسري</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center w-full sm:w-1/2 gap-1.5">
+                <div class="flex items-center gap-3 sm:gap-5">
+                    <button type="button" onclick="toggleAutoNext()" id="autoNextBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition" title="تشغيل السورة التالية تلقائياً عند الانتهاء">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span id="autoNextLabel">تلقائي: مفعل</span>
+                    </button>
+
+                    <button type="button" onclick="prevSurah()" class="text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition p-1" title="السورة السابقة">
+                        <i class="fa-solid fa-forward-step text-lg"></i>
+                    </button>
+                    <button type="button" onclick="togglePlayPause()" id="playPauseBtn" class="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/30 transition">
+                        <i class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                    <button type="button" onclick="nextSurah()" class="text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 transition p-1" title="السورة التالية">
+                        <i class="fa-solid fa-backward-step text-lg"></i>
+                    </button>
+
+                    <button type="button" onclick="downloadCurrentSurah()" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition" title="حفظ السورة للاستماع بدون إنترنت">
+                        <i class="fa-solid fa-download"></i>
+                        <span>حفظ أوفلاين</span>
+                    </button>
+                </div>
+                <div class="w-full flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400" dir="ltr">
+                    <span id="currentTimeDisplay">00:00</span>
+                    <input type="range" id="audioProgress" value="0" min="0" max="100" oninput="seekAudio(this.value)" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+                    <span id="durationDisplay">00:00</span>
+                </div>
+            </div>
+
+            <div class="hidden md:flex items-center gap-2 w-32" dir="ltr">
+                <i class="fa-solid fa-volume-high text-slate-400 text-sm"></i>
+                <input type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600">
+            </div>
+        </div>
+        <audio id="quranAudioElement" preload="none"></audio>
+    </div>
+
+    <!-- نافذة خيارات الآية عند الضغط المطول في المصحف -->
+    <div id="verseContextModal" onclick="if(event.target === this) closeVerseContextModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 border border-emerald-500/30 shadow-2xl relative animate-fade-in">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-book-quran"></i>
+                    </span>
+                    <div>
+                        <h3 id="verseContextTitle" class="text-sm font-extrabold text-emerald-800 dark:text-emerald-300">سورة الفاتحة — آية 1</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الإجراء المطلوب للآية المحددة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeVerseContextModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="verseContextTextPreview" class="my-3.5 p-3.5 rounded-2xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200/60 dark:border-slate-700 font-quran text-xl leading-relaxed text-slate-900 dark:text-slate-100 max-h-32 overflow-y-auto text-center"></div>
+
+            <div class="space-y-2.5">
+                <!-- 1. الاستماع للآية -->
+                <button type="button" onclick="handleVerseActionListen()" class="w-full p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm flex items-center justify-between shadow-md shadow-emerald-600/20 transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </span>
+                        <span class="text-right">
+                            <span class="block">الاستماع للآية</span>
+                            <span id="verseContextReciterName" class="block text-[11px] font-normal text-emerald-100">بصوت الشيخ ياسر الدوسري</span>
+                        </span>
+                    </span>
+                    <i class="fa-solid fa-chevron-left text-xs opacity-80"></i>
+                </button>
+
+                <!-- 2. تفسير الآية -->
+                <button type="button" onclick="handleVerseActionTafsir()" class="w-full p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 active:scale-[0.99] text-amber-900 dark:text-amber-200 border border-amber-300/80 dark:border-amber-800/70 font-bold text-sm flex items-center justify-between transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                            <i class="fa-solid fa-book-open"></i>
+                        </span>
+                        <span class="text-right">
+                            <span class="block">تفسير الآية</span>
+                            <span class="block text-[11px] font-normal text-amber-700/80 dark:text-amber-300/80">تفسير السعدي</span>
+                        </span>
+                    </span>
+                    <i class="fa-solid fa-chevron-left text-xs opacity-80"></i>
+                </button>
+
+                <!-- 3. الانتقال للحفظ والتسميع -->
+                <button type="button" onclick="handleVerseActionHifz()" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 active:scale-[0.99] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold text-sm flex items-center justify-between transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+                            <i class="fa-solid fa-microphone-lines"></i>
+                        </span>
+                        <span class="text-right">
+                            <span class="block">الانتقال للحفظ والتسميع</span>
+                            <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">بدء التسميع مباشرة من هذه الآية</span>
+                        </span>
+                    </span>
+                    <i class="fa-solid fa-chevron-left text-xs opacity-80"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفسير الآية من مصادر إسلامية موثوقة -->
+    <div id="verseTafsirModal" onclick="if(event.target === this) closeVerseTafsirModal()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-emerald-500/30 shadow-2xl relative max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
+                <div>
+                    <h3 id="tafsirModalHeader" class="text-base sm:text-lg font-extrabold text-emerald-800 dark:text-emerald-300">تفسير الآية</h3>
+                    <p id="tafsirSourceSubtitle" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-0.5">المصدر: تيسير الكريم الرحمن في تفسير كلام المنان (الشيخ عبدالرحمن السعدي)</p>
+                </div>
+                <button type="button" onclick="closeVerseTafsirModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-3.5 overflow-y-auto space-y-3 pr-0.5 flex-1">
+                <div id="tafsirAyahTextBox" class="p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/70 font-quran text-xl leading-relaxed text-slate-900 dark:text-slate-100 text-center"></div>
+
+                <div id="tafsirBodyBox" class="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-sm sm:text-base leading-loose text-slate-800 dark:text-slate-200">
+                    <div class="flex items-center justify-center py-6 text-emerald-700 dark:text-emerald-300 gap-2 text-sm font-bold">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                        <span>جاري جلب تفسير السعدي...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="copyCurrentTafsirText()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>نسخ الآية والتفسير</span>
+                </button>
+                <button type="button" onclick="closeVerseTafsirModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة السبحة الإلكترونية -->
+    <div id="tasbihModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-emerald-500/30 shadow-2xl relative text-center">
+            <button type="button" onclick="closeTasbihModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-xl font-bold text-emerald-700 dark:text-emerald-400 mb-1">السبحة الإلكترونية</h3>
+            <p class="text-xs text-slate-500 mb-4">اجعل لسانك رطباً بذكر الله</p>
+            
+            <select id="tasbihPhrase" onchange="resetTasbih()" class="w-full mb-6 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-center">
+                <option value="سبحان الله">سبحان الله</option>
+                <option value="الحمد لله">الحمد لله</option>
+                <option value="لا إله إلا الله">لا إله إلا الله</option>
+                <option value="الله أكبر">الله أكبر</option>
+                <option value="سبحان الله وبحمده">سبحان الله وبحمده</option>
+                <option value="أستغفر الله العظيم وأتوب إليه">أستغفر الله العظيم وأتوب إليه</option>
+                <option value="اللهم صلِّ وسلم على نبينا محمد">اللهم صلِّ وسلم على نبينا محمد</option>
+                <option value="لا إله إلا الله وحده لا شريك له">لا إله إلا الله وحده لا شريك له</option>
+                <option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+            </select>
+
+            <button type="button" onclick="incrementTasbih()" class="w-40 h-40 mx-auto rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-xl shadow-emerald-600/30 flex flex-col items-center justify-center active:scale-95 transition transform select-none border-4 border-emerald-200 dark:border-emerald-800">
+                <span id="tasbihCount" class="text-5xl font-extrabold">0</span>
+                <span class="text-xs text-emerald-100 mt-2">اضغط للتسبيح</span>
+            </button>
+
+            <div class="mt-6 flex justify-center">
+                <button type="button" onclick="resetTasbih()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-right"></i> تصفير العداد
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الإعدادات والمحفوظات والعمل بدون إنترنت -->
+    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-emerald-500/30 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button type="button" onclick="closeSettingsModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400 mb-1">الإعدادات والمحفوظات</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">تخصيص المنطقة، صوت الأذان، وتجهيز التطبيق للعمل بدون إنترنت</p>
+
+            <div class="space-y-4">
+                <div id="offlineVaultSection" class="space-y-3">
+                    <div id="offlineMushafDownloadCard" class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-book-quran"></i> المصحف الشريف أوفلاين (604 صفحة)
+                            </span>
+                            <span id="offlineCacheSummaryBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                جاري الفحص...
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                            حمّل المصحف الشريف كاملاً والبحث القرآني داخل جهازك ليعمل بدون إنترنت وبنفس الجودة تماماً.
+                        </p>
+                        <div id="offlineDownloadProgressWrap" class="hidden mb-2.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">
+                                <span id="offlineDownloadProgressLabel">جاري تحميل صفحات المصحف...</span>
+                                <span id="offlineDownloadProgressPct" dir="ltr">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-emerald-200/70 dark:bg-slate-800 overflow-hidden">
+                                <div id="offlineDownloadProgressBar" class="h-full bg-emerald-600 transition-all duration-200" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="downloadFullOfflineBtn" onclick="downloadAllQuranForOffline()" class="flex-1 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-download"></i>
+                                <span>تنزيل المصحف كاملاً أوفلاين</span>
+                            </button>
+                            <button type="button" id="installPwaAppBtn" onclick="promptInstallPwaApp()" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                                <span>تثبيت التطبيق</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="offlineAudioDownloadCard" class="p-3.5 rounded-2xl bg-teal-50/80 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800/70">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-extrabold text-teal-800 dark:text-teal-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-headphones"></i> الترتيل الصوتي لجميع الشيوخ أوفلاين
+                            </span>
+                            <span id="offlineAudioSummaryBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                0 / 684 سورة
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
+                            حمّل المصحف المرتل كاملاً (114 سورة) بصوت جميع القراء على جهازك للاستماع بدون إنترنت في أي وقت.
+                        </p>
+                        <div id="offlineAudioProgressWrap" class="hidden mb-2.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-teal-700 dark:text-teal-300 mb-1">
+                                <span id="offlineAudioProgressLabel">جاري تحميل التلاوات...</span>
+                                <span id="offlineAudioProgressPct" dir="ltr">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-teal-200/70 dark:bg-slate-800 overflow-hidden">
+                                <div id="offlineAudioProgressBar" class="h-full bg-teal-600 transition-all duration-200" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="downloadAllRecitersBtn" onclick="downloadAllRecitersAudioForOffline()" class="w-full px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span>تنزيل الترتيل بصوت جميع الشيوخ أوفلاين</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">المنطقة لمواقيت الصلاة</label>
+                    <select id="prayerRegionSelect" onchange="changePrayerRegion(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                        <option value="jabriya">الكويت - الجابرية</option>
+                        <option value="kuwait_city">الكويت - العاصمة</option>
+                        <option value="makkah">السعودية - مكة المكرمة</option>
+                        <option value="riyadh">السعودية - الرياض</option>
+                        <option value="cairo">مصر - القاهرة</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">صوت المؤذن وتنبيه وقت الأذان</label>
+                    <div class="flex items-center gap-2">
+                        <select id="muezzinSelect" onchange="changeMuezzin(this.value)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                            <option value="mishary">الشيخ مشاري العفاسي</option>
+                            <option value="makkah">أذان الحرم المكي</option>
+                            <option value="madinah">أذان المسجد النبوي</option>
+                            <option value="nafees">الشيخ منصور الزهراني</option>
+                            <option value="silent">صامت (بدون صوت أذان)</option>
+                        </select>
+                        <button type="button" onclick="previewSelectedMuezzin()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0" title="استماع أو إيقاف صوت الأذان">
+                            <i id="muezzinPreviewIcon" class="fa-solid fa-play"></i>
+                            <span id="muezzinPreviewLabel">استماع</span>
+                        </button>
+                    </div>
+                </div>
+
+                
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell"></i> الإشعارات والتذكير اليومي
+                        </span>
+                        <span id="notifPermissionStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                            بانتظار التفعيل
+                        </span>
+                    </div>
+
+                    <button type="button" id="enableNotificationsBtn" onclick="requestNotificationPermission()" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>تفعيل إشعارات شريط التنبيهات</span>
+                    </button>
+
+                    <div class="space-y-2 text-xs">
+                        <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 cursor-pointer">
+                            <span class="font-bold text-slate-700 dark:text-slate-200">إشعار وقت كل صلاة + صوت الأذان</span>
+                            <input type="checkbox" id="notifAdhanToggle" onchange="updateNotificationSettingField('adhanEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
+                        </label>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifMorningToggle" onchange="updateNotificationSettingField('morningAzkarEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">أذكار الصباح</span>
+                            </label>
+                            <input type="time" id="notifMorningTime" value="06:30" onchange="updateNotificationSettingField('morningAzkarTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifMiddayToggle" onchange="updateNotificationSettingField('middayQuranEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">ورد القرآن وذكر الله</span>
+                            </label>
+                            <input type="time" id="notifMiddayTime" value="13:30" onchange="updateNotificationSettingField('middayQuranTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifEveningToggle" onchange="updateNotificationSettingField('eveningAzkarEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">أذكار المساء</span>
+                            </label>
+                            <input type="time" id="notifEveningTime" value="17:30" onchange="updateNotificationSettingField('eveningAzkarTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="testAdhanNotificationNow()" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-600 hover:text-white border border-emerald-200 dark:border-slate-700 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition">
+                            اختبار إشعار الأذان
+                        </button>
+                        <button type="button" onclick="testDailyReminderNow('middayQuran')" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-amber-500 hover:text-white border border-amber-200 dark:border-slate-700 text-[11px] font-bold text-amber-700 dark:text-amber-300 transition">
+                            اختبار تذكير القرآن
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bookmark"></i> محفوظات المصحف
+                        </span>
+                        <span id="bookmarksCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">0</span>
+                    </div>
+                    <div id="savedBookmarksList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+            <audio id="adhanAudioPlayer" preload="none"></audio>
+        </div>
+    </div>
+
+    
+    <!-- نافذة ويدجت مواقيت الصلاة (بـ 3 أشكال + التثبيت في شريط الإشعارات) -->
+    <div id="prayerWidgetModal" onclick="if(event.target === this) closePrayerWidgetModal()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 border border-emerald-500/30 shadow-2xl relative animate-fade-in">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
+                <div>
+                    <h3 class="text-base font-extrabold text-emerald-800 dark:text-emerald-300">ويدجت مواقيت الصلاة</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الشكل المفضل أو ثبّته في شريط الإشعارات</p>
+                </div>
+                <button type="button" onclick="closePrayerWidgetModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- أزرار اختيار الشكل -->
+            <div class="grid grid-cols-3 gap-2 my-3.5 text-xs font-bold">
+                <button type="button" onclick="setPrayerWidgetStyle('classic')" id="wStyleBtn-classic" class="py-2 px-2 rounded-xl bg-emerald-600 text-white transition">الأخضر الكلاسيكي</button>
+                <button type="button" onclick="setPrayerWidgetStyle('night')" id="wStyleBtn-night" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">الزمردي الليلي</button>
+                <button type="button" onclick="setPrayerWidgetStyle('gold')" id="wStyleBtn-gold" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">الذهبي الهادئ</button>
+            </div>
+
+            <!-- معاينة الويدجت الحية (تفتح التطبيق عند الضغط) -->
+            <div id="prayerWidgetCardPreview" onclick="closePrayerWidgetModal(); switchTab('prayers');" class="cursor-pointer rounded-3xl p-4 shadow-lg grid grid-cols-2 gap-3 items-center transition-all duration-200 bg-gradient-to-br from-[#3f7a12] to-[#2e630a] text-white">
+                <div id="widgetPrayersCol" class="space-y-1 text-xs sm:text-sm font-bold border-l border-white/15 pl-3"></div>
+                <div class="text-center flex flex-col items-center justify-center">
+                    <i class="fa-solid fa-cloud-moon text-2xl text-emerald-100/90 mb-1.5"></i>
+                    <div id="widgetNextPrayerLabel" class="text-xs font-bold opacity-90">باقي على الفجر</div>
+                    <div id="widgetCountdownClock" dir="ltr" class="text-2xl sm:text-3xl font-extrabold tracking-wider mt-0.5">00:00:00</div>
+                </div>
+            </div>
+
+            <div class="mt-4 space-y-2">
+                <button type="button" onclick="pinLivePrayerWidgetNotification()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-thumbtack"></i>
+                    <span>إظهار الويدجت في شريط الإشعارات الآن</span>
+                </button>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 text-center leading-relaxed">
+                    ملاحظة: ويدجت الشاشة الرئيسية في أندرويد يتطلب تطبيقاً مثبتاً بصيغة APK، بينما يتيح المتصفح إشعاراً حياً في شريط التنبيهات يفتح التطبيق عند الضغط عليه.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">تم النسخ بنجاح</span>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./notifications.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
