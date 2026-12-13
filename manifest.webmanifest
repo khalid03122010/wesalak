@@ -2,7 +2,7 @@
   "name": "وصالك | رفيقك اليومي للذكر والقرآن",
   "short_name": "وصالك",
   "description": "تطبيق وصالك لمواقيت الصلاة والأذان والمصحف الشريف والتلاوات الصوتية والحفظ والأذكار والحديث النبوي.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",

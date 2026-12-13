@@ -1,11 +1,10 @@
 /* Service Worker الرسمي لتطبيق وصالك — التخزين أوفلاين وإشعارات شريط الإشعارات */
 
-const STATIC_CACHE = 'wesaluk-assets-v2';
+const STATIC_CACHE = 'wesalak-assets-v3';
 const AUDIO_CACHE = 'wesaluk-audio-v1';
 
 const APP_SHELL_URLS = [
   './',
-  './index.html',
   './manifest.webmanifest',
   './style.css',
   './logo.svg',
@@ -35,7 +34,7 @@ self.addEventListener('install', (event) => {
       await Promise.allSettled(
         APP_SHELL_URLS.map((url) =>
           fetch(url).then((res) => {
-            if (res && res.ok) return cache.put(url, res);
+            if (res && res.ok && !res.redirected) return cache.put(url, res);
           }).catch(() => {})
         )
       );
@@ -65,6 +64,31 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = req.url;
 
+  /* 1. طلبات التنقل (فتح الصفحة الرئيسية أو التطبيق المثبت) — Network-first مع حماية من أخطاء التوجيه */
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req).then(async (netRes) => {
+        if (netRes && netRes.ok && !netRes.redirected) {
+          const cache = await caches.open(STATIC_CACHE);
+          cache.put('./', netRes.clone()).catch(() => {});
+        }
+        return netRes;
+      }).catch(async () => {
+        const cache = await caches.open(STATIC_CACHE);
+        return (
+          (await cache.match('./')) ||
+          (await cache.match('./index.html')) ||
+          new Response('التطبيق غير متصل بالإنترنت حالياً', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          })
+        );
+      })
+    );
+    return;
+  }
+
+  /* 2. الملفات الصوتية (القرآن والأذان) */
   if (
     url.endsWith('.mp3') ||
     url.includes('mp3quran.net') ||
@@ -89,11 +113,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  /* 3. بقية الملفات الثابتة (CSS / JS / Icons) */
   event.respondWith(
     caches.open(STATIC_CACHE).then(async (cache) => {
-      const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+      const cached = await cache.match(req);
       const fetchPromise = fetch(req).then((netRes) => {
-        if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
+        if (netRes && (netRes.status === 200 || netRes.type === 'opaque') && !netRes.redirected) {
           cache.put(req, netRes.clone()).catch(() => {});
         }
         return netRes;
@@ -143,7 +168,7 @@ self.addEventListener('notificationclick', (event) => {
   if (targetAction) params.set('action', targetAction);
   if (targetAzkar) params.set('azkar', targetAzkar);
   if (targetPrayer) params.set('prayer', targetPrayer);
-  const targetUrl = `./index.html?${params.toString()}`;
+  const targetUrl = `./?${params.toString()}`;
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
