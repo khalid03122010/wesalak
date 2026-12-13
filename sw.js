@@ -1,125 +1,164 @@
-const STATIC_CACHE = 'wesaluk-app-shell-v2';
+/* Service Worker الرسمي لتطبيق وصالك — التخزين أوفلاين وإشعارات شريط الإشعارات */
+
+const STATIC_CACHE = 'wesaluk-assets-v2';
 const AUDIO_CACHE = 'wesaluk-audio-v1';
 
 const APP_SHELL_URLS = [
-    './',
-    './index.html',
-    './manifest.json',
-    './styles.css',
-    './data.js',
-    './notifications.js',
-    './app.js',
-    './icon.svg',
-    './icon-192.png',
-    './icon-512.png',
-    './apple-touch-icon.png'
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './style.css',
+  './logo.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './tailwind-config.js',
+  './data.js',
+  './offline-pwa.js',
+  './notifications.js',
+  './prayers.js',
+  './mushaf.js',
+  './hifz.js',
+  './audio.js',
+  './azkar-hadith.js',
+  './app.js'
 ];
 
-const EXTERNAL_ASSETS = [
-    'https://cdn.tailwindcss.com',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-    'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap'
+const EXTERNAL_CORE_URLS = [
+  'https://cdn.tailwindcss.com',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap'
 ];
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(STATIC_CACHE).then(async (cache) => {
-            await cache.addAll(APP_SHELL_URLS).catch(() => {});
-            await Promise.allSettled(
-                EXTERNAL_ASSETS.map((u) =>
-                    fetch(u, { mode: 'no-cors' })
-                        .then((res) => cache.put(u, res))
-                        .catch(() => {})
-                )
-            );
-        }).then(() => self.skipWaiting())
-    );
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      await Promise.allSettled(
+        APP_SHELL_URLS.map((url) =>
+          fetch(url).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          }).catch(() => {})
+        )
+      );
+      await Promise.allSettled(
+        EXTERNAL_CORE_URLS.map((url) =>
+          fetch(url, { mode: 'no-cors' }).then((res) => cache.put(url, res)).catch(() => {})
+        )
+      );
+    }).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) =>
-            Promise.all(
-                keys
-                    .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE)
-                    .map((k) => caches.delete(k))
-            )
-        ).then(() => self.clients.claim())
-    );
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((k) => k !== STATIC_CACHE && k !== AUDIO_CACHE)
+          .map((k) => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-    const req = event.request;
-    if (req.method !== 'GET') return;
-    const url = req.url;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = req.url;
 
-    if (
-        url.endsWith('.mp3') ||
-        url.includes('mp3quran.net') ||
-        url.includes('everyayah.com') ||
-        url.includes('adhan') ||
-        url.includes('islamcan.com')
-    ) {
-        event.respondWith(
-            caches.open(AUDIO_CACHE).then(async (cache) => {
-                const cached = await cache.match(req);
-                if (cached) return cached;
-                try {
-                    const netRes = await fetch(req);
-                    if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
-                        cache.put(req, netRes.clone()).catch(() => {});
-                    }
-                    return netRes;
-                } catch (err) {
-                    return cached || new Response('', { status: 503 });
-                }
-            })
-        );
-        return;
-    }
-
+  if (
+    url.endsWith('.mp3') ||
+    url.includes('mp3quran.net') ||
+    url.includes('everyayah.com') ||
+    url.includes('adhan')
+  ) {
     event.respondWith(
-        caches.open(STATIC_CACHE).then(async (cache) => {
-            const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
-            const fetchPromise = fetch(req).then((netRes) => {
-                if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
-                    cache.put(req, netRes.clone()).catch(() => {});
-                }
-                return netRes;
-            }).catch(() => null);
-
-            if (cached) {
-                event.waitUntil(fetchPromise);
-                return cached;
-            }
-            const netRes = await fetchPromise;
-            return netRes || new Response('', { status: 503 });
-        })
+      caches.open(AUDIO_CACHE).then(async (cache) => {
+        const cached = await cache.match(req);
+        if (cached) return cached;
+        try {
+          const netRes = await fetch(req);
+          if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
+            cache.put(req, netRes.clone()).catch(() => {});
+          }
+          return netRes;
+        } catch (err) {
+          return cached || new Response('', { status: 503 });
+        }
+      })
     );
+    return;
+  }
+
+  event.respondWith(
+    caches.open(STATIC_CACHE).then(async (cache) => {
+      const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
+      const fetchPromise = fetch(req).then((netRes) => {
+        if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
+          cache.put(req, netRes.clone()).catch(() => {});
+        }
+        return netRes;
+      }).catch(() => null);
+
+      if (cached) {
+        event.waitUntil(fetchPromise);
+        return cached;
+      }
+      const netRes = await fetchPromise;
+      return netRes || new Response('', { status: 503 });
+    })
+  );
 });
 
-self.addEventListener('notificationclick', (event) => {
-    event.notification.close();
-    const data = event.notification.data || { tab: 'prayers' };
-    const targetTab = data.tab || 'prayers';
-    const azkarCat = data.azkarCategory ? `&azkar=${encodeURIComponent(data.azkarCategory)}` : '';
-    const targetUrl = `./index.html?tab=${encodeURIComponent(targetTab)}${azkarCat}`;
+/* استقبال أوامر إرسال الإشعارات من التطبيق لعرضها في شريط الإشعارات */
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || data.type !== 'WESALUK_SHOW_NOTIFICATION') return;
 
-    event.waitUntil(
-        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-            for (const client of clientList) {
-                if ('focus' in client) {
-                    client.focus();
-                    client.postMessage({
-                        type: 'WESALUK_NOTIFICATION_CLICK',
-                        payload: data
-                    });
-                    return;
-                }
-            }
-            if (self.clients.openWindow) {
-                return self.clients.openWindow(targetUrl);
-            }
-        })
-    );
+  const { title, options } = data.payload || {};
+  if (!title) return;
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      vibrate: [200, 100, 200],
+      ...options
+    })
+  );
+});
+
+/* عند الضغط على الإشعار في شريط الإشعارات: فتح التطبيق وتوجيهه للقسم المطلوب */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const notifData = event.notification.data || {};
+  const targetTab = notifData.tab || 'prayers';
+  const targetAction = notifData.action || '';
+  const targetAzkar = notifData.azkar || '';
+  const targetPrayer = notifData.prayer || '';
+
+  const params = new URLSearchParams();
+  params.set('tab', targetTab);
+  if (targetAction) params.set('action', targetAction);
+  if (targetAzkar) params.set('azkar', targetAzkar);
+  if (targetPrayer) params.set('prayer', targetPrayer);
+  const targetUrl = `./index.html?${params.toString()}`;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.postMessage({
+            type: 'WESALUK_NOTIFICATION_ACTION',
+            payload: notifData
+          });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
 });

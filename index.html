@@ -8,31 +8,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="وصالك">
     <title>وصالك | رفيقك اليومي للذكر والقرآن</title>
-    <!-- أيقونات الهوية البصرية الحصرية لتطبيق وصالك (داخل وخارج المتصفح وعلى الشاشة الرئيسية) -->
-    <link id="appFavicon" rel="icon" type="image/png" href="./icon-192.png">
-    <link id="appAppleIcon" rel="apple-touch-icon" href="./apple-touch-icon.png">
-    <link id="appManifest" rel="manifest" href="./manifest.json">
+    <!-- أيقونات الهوية البصرية الحصرية لتطبيق وصالك -->
+    <link id="appFavicon" rel="icon" type="image/png" href="icon-192.png">
+    <link id="appAppleIcon" rel="apple-touch-icon" href="icon-512.png">
+    <link id="appManifest" rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="tailwind-config.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        if (window.tailwind) {
-            tailwind.config = {
-                darkMode: 'class',
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Tajawal', 'system-ui', '-apple-system', 'sans-serif'],
-                            quran: ['Amiri', 'Traditional Arabic', 'serif'],
-                        }
-                    }
-                }
-            };
-        }
-    </script>
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-[#fcfbf8] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col pb-32">
 
@@ -84,13 +70,17 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button type="button" id="headerInstallAppBtn" onclick="promptInstallPwaApp()" class="hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition" title="تثبيت التطبيق على جهازك">
-                    <i class="fa-solid fa-download"></i>
-                    <span class="hidden sm:inline">تثبيت التطبيق</span>
-                </button>
-                <button type="button" onclick="openTasbihModal()"  class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition text-sm font-medium">
+                <button type="button" onclick="openTasbihModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition text-sm font-medium">
                     <i class="fa-solid fa-fingerprint"></i>
                     <span class="hidden sm:inline">السبحة</span>
+                </button>
+                <button type="button" onclick="promptInstallPwaApp()" id="headerInstallAppBtn" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition" title="تثبيت وصالك كتطبيق">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تثبيت</span>
+                </button>
+                <button type="button" onclick="requestWesalukNotificationPermission()" id="headerNotifBtn" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition relative" title="تفعيل إشعارات الأذان والأذكار">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="headerNotifDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-slate-900"></span>
                 </button>
                 <button type="button" onclick="openSettingsModal()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-emerald-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition relative" title="الإعدادات، العمل بدون إنترنت، والمحفوظات">
                     <i class="fa-solid fa-gear"></i>
@@ -664,6 +654,68 @@
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">تخصيص المنطقة، صوت الأذان، وتجهيز التطبيق للعمل بدون إنترنت</p>
 
             <div class="space-y-4">
+                <div id="notificationsSettingsSection" class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bell"></i> الإشعارات والتذكيرات اليومية
+                        </span>
+                        <span id="notifPermissionBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
+                            بانتظار التفعيل
+                        </span>
+                    </div>
+
+                    <button type="button" id="enableNotificationsBtn" onclick="requestWesalukNotificationPermission()" class="w-full px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i class="fa-solid fa-bell-concierge"></i>
+                        <span>تفعيل إشعارات شريط الإشعارات</span>
+                    </button>
+
+                    <div class="space-y-2 text-xs">
+                        <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-amber-200/50 dark:border-slate-700 cursor-pointer">
+                            <span class="font-bold text-slate-700 dark:text-slate-200">إشعار وقت كل صلاة + صوت الأذان</span>
+                            <input type="checkbox" id="notifAdhanToggle" onchange="updateNotificationPreferenceFromUI()" class="w-4 h-4 accent-emerald-600">
+                        </label>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-amber-200/50 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifMorningAzkarToggle" onchange="updateNotificationPreferenceFromUI()" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">تذكير أذكار الصباح</span>
+                            </label>
+                            <input type="time" id="notifMorningAzkarTime" onchange="updateNotificationPreferenceFromUI()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold border border-slate-200 dark:border-slate-700" dir="ltr">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-amber-200/50 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifMiddayQuranToggle" onchange="updateNotificationPreferenceFromUI()" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">تذكير ورد القرآن وذكر الله</span>
+                            </label>
+                            <input type="time" id="notifMiddayQuranTime" onchange="updateNotificationPreferenceFromUI()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold border border-slate-200 dark:border-slate-700" dir="ltr">
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-amber-200/50 dark:border-slate-700">
+                            <label class="flex items-center gap-2 cursor-pointer flex-1">
+                                <input type="checkbox" id="notifEveningAzkarToggle" onchange="updateNotificationPreferenceFromUI()" class="w-4 h-4 accent-emerald-600">
+                                <span class="font-bold text-slate-700 dark:text-slate-200">تذكير أذكار المساء</span>
+                            </label>
+                            <input type="time" id="notifEveningAzkarTime" onchange="updateNotificationPreferenceFromUI()" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-bold border border-slate-200 dark:border-slate-700" dir="ltr">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                        <button type="button" onclick="testWesalukNotification('adhan')" class="px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+                            <i class="fa-solid fa-mosque ml-1"></i> تجربة الأذان
+                        </button>
+                        <button type="button" onclick="testWesalukNotification('morning')" class="px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition">
+                            <i class="fa-solid fa-sun ml-1"></i> أذكار الصباح
+                        </button>
+                        <button type="button" onclick="testWesalukNotification('midday')" class="px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold transition">
+                            <i class="fa-solid fa-book-quran ml-1"></i> ورد القرآن
+                        </button>
+                        <button type="button" onclick="testWesalukNotification('evening')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">
+                            <i class="fa-solid fa-moon ml-1"></i> أذكار المساء
+                        </button>
+                    </div>
+                </div>
+
                 <div id="offlineVaultSection" class="space-y-3">
                     <div id="offlineMushafDownloadCard" class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -754,63 +806,6 @@
                     </div>
                 </div>
 
-                
-                <div class="p-3.5 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bell"></i> الإشعارات والتذكير اليومي
-                        </span>
-                        <span id="notifPermissionStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-                            بانتظار التفعيل
-                        </span>
-                    </div>
-
-                    <button type="button" id="enableNotificationsBtn" onclick="requestNotificationPermission()" class="w-full px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                        <i class="fa-solid fa-bell"></i>
-                        <span>تفعيل إشعارات شريط التنبيهات</span>
-                    </button>
-
-                    <div class="space-y-2 text-xs">
-                        <label class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 cursor-pointer">
-                            <span class="font-bold text-slate-700 dark:text-slate-200">إشعار وقت كل صلاة + صوت الأذان</span>
-                            <input type="checkbox" id="notifAdhanToggle" onchange="updateNotificationSettingField('adhanEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
-                        </label>
-
-                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                            <label class="flex items-center gap-2 cursor-pointer flex-1">
-                                <input type="checkbox" id="notifMorningToggle" onchange="updateNotificationSettingField('morningAzkarEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
-                                <span class="font-bold text-slate-700 dark:text-slate-200">أذكار الصباح</span>
-                            </label>
-                            <input type="time" id="notifMorningTime" value="06:30" onchange="updateNotificationSettingField('morningAzkarTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                            <label class="flex items-center gap-2 cursor-pointer flex-1">
-                                <input type="checkbox" id="notifMiddayToggle" onchange="updateNotificationSettingField('middayQuranEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
-                                <span class="font-bold text-slate-700 dark:text-slate-200">ورد القرآن وذكر الله</span>
-                            </label>
-                            <input type="time" id="notifMiddayTime" value="13:30" onchange="updateNotificationSettingField('middayQuranTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
-                        </div>
-
-                        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">
-                            <label class="flex items-center gap-2 cursor-pointer flex-1">
-                                <input type="checkbox" id="notifEveningToggle" onchange="updateNotificationSettingField('eveningAzkarEnabled', this.checked)" class="w-4 h-4 accent-emerald-600">
-                                <span class="font-bold text-slate-700 dark:text-slate-200">أذكار المساء</span>
-                            </label>
-                            <input type="time" id="notifEveningTime" value="17:30" onchange="updateNotificationSettingField('eveningAzkarTime', this.value)" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" dir="ltr">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button type="button" onclick="testAdhanNotificationNow()" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-600 hover:text-white border border-emerald-200 dark:border-slate-700 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition">
-                            اختبار إشعار الأذان
-                        </button>
-                        <button type="button" onclick="testDailyReminderNow('middayQuran')" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-amber-500 hover:text-white border border-amber-200 dark:border-slate-700 text-[11px] font-bold text-amber-700 dark:text-amber-300 transition">
-                            اختبار تذكير القرآن
-                        </button>
-                    </div>
-                </div>
-
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-2.5">
                         <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
@@ -831,8 +826,15 @@
         <span id="toastMsg">تم النسخ بنجاح</span>
     </div>
 
-    <script src="./data.js"></script>
-    <script src="./notifications.js"></script>
-    <script src="./app.js"></script>
+    <!-- وحدات جافا سكريبت لتطبيق وصالك -->
+    <script src="data.js"></script>
+    <script src="offline-pwa.js"></script>
+    <script src="notifications.js"></script>
+    <script src="prayers.js"></script>
+    <script src="mushaf.js"></script>
+    <script src="hifz.js"></script>
+    <script src="audio.js"></script>
+    <script src="azkar-hadith.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
