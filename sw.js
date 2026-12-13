@@ -1,8 +1,9 @@
-const STATIC_CACHE = 'wesaluk-app-shell-v3';
+const STATIC_CACHE = 'wesaluk-app-shell-v2';
 const AUDIO_CACHE = 'wesaluk-audio-v1';
 
 const APP_SHELL_URLS = [
     './',
+    './index.html',
     './manifest.json',
     './styles.css',
     './data.js',
@@ -23,17 +24,7 @@ const EXTERNAL_ASSETS = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(STATIC_CACHE).then(async (cache) => {
-            await Promise.allSettled(
-                APP_SHELL_URLS.map((u) =>
-                    fetch(u, { cache: 'reload' })
-                        .then((res) => {
-                            if (res && res.ok && !res.redirected) {
-                                return cache.put(u, res);
-                            }
-                        })
-                        .catch(() => {})
-                )
-            );
+            await cache.addAll(APP_SHELL_URLS).catch(() => {});
             await Promise.allSettled(
                 EXTERNAL_ASSETS.map((u) =>
                     fetch(u, { mode: 'no-cors' })
@@ -87,29 +78,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (req.mode === 'navigate') {
-        event.respondWith(
-            caches.open(STATIC_CACHE).then(async (cache) => {
-                try {
-                    const netRes = await fetch(req);
-                    if (netRes && netRes.ok && !netRes.redirected) {
-                        cache.put('./', netRes.clone()).catch(() => {});
-                        return netRes;
-                    }
-                } catch (err) {}
-                const cachedRoot = (await cache.match('./')) || (await cache.match(req));
-                if (cachedRoot && !cachedRoot.redirected) return cachedRoot;
-                return fetch('./');
-            })
-        );
-        return;
-    }
-
     event.respondWith(
         caches.open(STATIC_CACHE).then(async (cache) => {
-            const cached = await cache.match(req);
+            const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
             const fetchPromise = fetch(req).then((netRes) => {
-                if (netRes && (netRes.status === 200 || netRes.type === 'opaque') && !netRes.redirected) {
+                if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
                     cache.put(req, netRes.clone()).catch(() => {});
                 }
                 return netRes;
@@ -130,7 +103,7 @@ self.addEventListener('notificationclick', (event) => {
     const data = event.notification.data || { tab: 'prayers' };
     const targetTab = data.tab || 'prayers';
     const azkarCat = data.azkarCategory ? `&azkar=${encodeURIComponent(data.azkarCategory)}` : '';
-    const targetUrl = `./?tab=${encodeURIComponent(targetTab)}${azkarCat}`;
+    const targetUrl = `./index.html?tab=${encodeURIComponent(targetTab)}${azkarCat}`;
 
     event.waitUntil(
         self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {

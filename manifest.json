@@ -2,7 +2,7 @@
   "name": "وصالك | رفيقك اليومي للذكر والقرآن",
   "short_name": "وصالك",
   "description": "رفيقك اليومي للذكر والقرآن الكريم، مواقيت الصلاة، الأذان، المصحف الشريف، الحفظ والتسميع، والأذكار والأحاديث.",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,23 +11,6 @@
   "background_color": "#022c22",
   "theme_color": "#065f46",
   "categories": ["lifestyle", "books", "education"],
-  "shortcuts": [
-    {
-      "name": "مواقيت الصلاة",
-      "url": "./?tab=prayers",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "المصحف الشريف",
-      "url": "./?tab=mushaf",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "أذكار الصباح والمساء",
-      "url": "./?tab=azkar",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
-    }
-  ],
   "icons": [
     {
       "src": "./icon-192.png",
