@@ -1,6 +1,6 @@
 /* Service Worker الرسمي لتطبيق وصالك — التخزين أوفلاين وإشعارات شريط الإشعارات */
 
-const STATIC_CACHE = 'wesalak-assets-v3';
+const STATIC_CACHE = 'wesalak-assets-v5';
 const AUDIO_CACHE = 'wesaluk-audio-v1';
 
 const APP_SHELL_URLS = [
@@ -88,26 +88,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* 2. الملفات الصوتية (القرآن والأذان) */
+  /* 3. الملفات الصوتية (القرآن والأذان) — عدم اعتراض طلبات Range للبث المباشر */
   if (
     url.endsWith('.mp3') ||
     url.includes('mp3quran.net') ||
     url.includes('everyayah.com') ||
     url.includes('adhan')
   ) {
+    if (req.headers.has('range')) {
+      return;
+    }
     event.respondWith(
       caches.open(AUDIO_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
         if (cached) return cached;
-        try {
-          const netRes = await fetch(req);
-          if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
-            cache.put(req, netRes.clone()).catch(() => {});
-          }
-          return netRes;
-        } catch (err) {
-          return cached || new Response('', { status: 503 });
-        }
+        return fetch(req);
       })
     );
     return;

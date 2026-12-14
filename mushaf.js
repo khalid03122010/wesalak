@@ -58,6 +58,7 @@ function setMushafFullscreenState(enable) {
         mushafSec.classList.toggle('h-[100dvh]', isMushafFullscreen);
         mushafSec.classList.toggle('overflow-hidden', isMushafFullscreen);
     }
+    if (typeof syncHeaderSpacer === 'function') syncHeaderSpacer();
     if (fitMushafViewportTimer) clearTimeout(fitMushafViewportTimer);
     fitMushafViewportTimer = setTimeout(() => {
         requestAnimationFrame(() => fitMushafPageToViewport());

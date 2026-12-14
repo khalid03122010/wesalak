@@ -1,3 +1,21 @@
+
+function openNotificationsModal() {
+    syncNotificationSettingsUI();
+    const modal = document.getElementById('notificationsModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+}
+
+function closeNotificationsModal() {
+    const modal = document.getElementById('notificationsModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+}
+
 /* =========================================================================
    نظام الإشعارات في شريط الإشعارات والتذكيرات الروحانية اليومية (وصالك)
    - إشعار وقت كل صلاة ("حان الآن موعد أذان ...") مع تشغيل الأذان بصوت الشيخ المختار
@@ -146,6 +164,17 @@ async function dispatchWesalukBarNotification(title, options = {}) {
     }
 }
 
+function formatPrayerTimeShortAr(hhmm) {
+    if (!hhmm || !hhmm.includes(':')) return '';
+    const [hStr, mStr] = hhmm.split(':');
+    let h = parseInt(hStr, 10) || 0;
+    const m = (mStr || '00').padStart(2, '0');
+    const period = h >= 12 ? 'م' : 'ص';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return `${h}:${m} ${period}`;
+}
+
 function sendAdhanBarNotification(prayerKey, muezzinObj) {
     if (!wesalukNotifSettings.enabled || !wesalukNotifSettings.adhanEnabled) return;
     const prayerNamesMap = {
@@ -156,10 +185,12 @@ function sendAdhanBarNotification(prayerKey, muezzinObj) {
         Isha: 'العشاء'
     };
     const pName = prayerNamesMap[prayerKey] || 'الصلاة';
-    const muezzinName = muezzinObj?.name || 'الشيخ المختار';
+    const rawTime = (typeof currentPrayerTimings !== 'undefined' && currentPrayerTimings[prayerKey]) ? currentPrayerTimings[prayerKey] : '';
+    const timeFormatted = formatPrayerTimeShortAr(rawTime);
+    const titleText = timeFormatted ? `أذان ${pName} ${timeFormatted}` : `أذان ${pName}`;
 
-    dispatchWesalukBarNotification(`حان الآن موعد أذان ${pName}`, {
-        body: `بصوت ${muezzinName} — اضغط لفتح وصالك وسماع الأذان`,
+    dispatchWesalukBarNotification(titleText, {
+        body: `🕐 حان الآن موعد أذان ${pName}`,
         tag: `wesaluk-adhan-${prayerKey}`,
         requireInteraction: true,
         data: {
@@ -173,22 +204,22 @@ function sendAdhanBarNotification(prayerKey, muezzinObj) {
 function triggerDailySpiritualReminder(type) {
     if (type === 'morning_azkar') {
         showToast('حان الآن وقت أذكار الصباح ☀️');
-        dispatchWesalukBarNotification('حان الآن وقت أذكار الصباح ☀️', {
-            body: 'ابدأ يومك بذكر الله وحفظه: «أصبحنا وأصبح الملك لله والحمد لله»',
+        dispatchWesalukBarNotification('أذكار الصباح ☀️', {
+            body: 'حان الآن موعد أذكار الصباح',
             tag: 'wesaluk-morning-azkar',
             data: { tab: 'azkar', azkar: 'morning' }
         });
     } else if (type === 'midday_quran') {
-        showToast('تذكير: وردك من القرآن الكريم وذكر الله 📖');
-        dispatchWesalukBarNotification('تذكير: وردك من القرآن وذكر الله 📖', {
-            body: 'خصّص دقائق من يومك لقراءة القرآن الكريم وترديد الذكر والتسبيح.',
+        showToast('تذكير: ورد القرآن وذكر الله 📖');
+        dispatchWesalukBarNotification('ورد القرآن وذكر الله 📖', {
+            body: 'تذكير بقراءة وردك اليومي من القرآن الكريم وذكر الله',
             tag: 'wesaluk-midday-quran',
             data: { tab: 'mushaf' }
         });
     } else if (type === 'evening_azkar') {
         showToast('حان الآن وقت أذكار المساء 🌙');
-        dispatchWesalukBarNotification('حان الآن وقت أذكار المساء 🌙', {
-            body: 'حصّن نفسك بأذكار المساء: «أمسينا وأمسى الملك لله والحمد لله»',
+        dispatchWesalukBarNotification('أذكار المساء 🌙', {
+            body: 'حان الآن موعد أذكار المساء',
             tag: 'wesaluk-evening-azkar',
             data: { tab: 'azkar', azkar: 'evening' }
         });
@@ -268,8 +299,15 @@ function syncNotificationSettingsUI() {
     const enableBtn = document.getElementById('enableNotificationsBtn');
     const headerDot = document.getElementById('headerNotifDot');
 
-    const isSupported = 'Notification' in window;
-    const perm = isSupported ? Notification.permission : 'unsupported';
+    let isSupported = false;
+    let perm = 'unsupported';
+    try {
+        isSupported = 'Notification' in window;
+        if (isSupported) perm = Notification.permission;
+    } catch (e) {
+        isSupported = false;
+        perm = 'unsupported';
+    }
 
     if (permBadge) {
         if (perm === 'granted') {
@@ -356,13 +394,15 @@ function initWesalukNotifications() {
     loadWesalukNotifSettings();
     syncNotificationSettingsUI();
 
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'WESALUK_NOTIFICATION_ACTION') {
-                handleWesalukNotificationAction(event.data.payload);
-            }
-        });
-    }
+    try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker) {
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'WESALUK_NOTIFICATION_ACTION') {
+                    handleWesalukNotificationAction(event.data.payload);
+                }
+            });
+        }
+    } catch (e) {}
 
     setInterval(checkDailySpiritualReminders, 15000);
     checkDailySpiritualReminders();

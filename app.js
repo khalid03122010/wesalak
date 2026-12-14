@@ -1,3 +1,18 @@
+
+function syncHeaderSpacer() {
+    const header = document.getElementById('mainAppHeader');
+    const mainEl = document.getElementById('mainContentContainer');
+    if (!mainEl) return;
+    if (currentTabName === 'mushaf' && isMushafFullscreen) {
+        mainEl.style.paddingTop = '0px';
+        return;
+    }
+    if (header && !header.classList.contains('hidden')) {
+        const h = header.offsetHeight || 140;
+        mainEl.style.paddingTop = `${h + 12}px`;
+    }
+}
+
 /* التهيئة العامة لتطبيق وصالك وإدارة الحالة والتنقل */
 
 const TOTAL_MUSHAF_PAGES = 604;
@@ -42,10 +57,6 @@ let isHifzMasked = true;
 let speechRecognition = null;
 let processedTokensCount = 0;
 let hifzRecapMatchIdx = -1;
-const audioEl = document.getElementById('quranAudioElement');
-const audioProgress = document.getElementById('audioProgress');
-const currentTimeDisplay = document.getElementById('currentTimeDisplay');
-const durationDisplay = document.getElementById('durationDisplay');
 function getTodayDateKey() {
     const now = new Date();
     return `${now.getFullYear()}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
@@ -238,8 +249,8 @@ function syncPrayersFixedLayout(isPrayersTab) {
             bodyEl.classList.remove('pb-32', 'pb-12');
         }
         if (mainEl) {
-            mainEl.classList.add('h-[100dvh]', 'overflow-hidden', 'pt-[132px]', 'pb-12');
-            mainEl.classList.remove('pt-32', 'pt-[118px]', 'pb-5', 'pt-3', 'pb-3', 'pb-2.5', 'pb-6');
+            mainEl.classList.add('h-[100dvh]', 'overflow-hidden', 'pb-6');
+            mainEl.classList.remove('pt-32', 'pt-36', 'pt-[132px]', 'pt-[118px]', 'pb-5', 'pt-3', 'pb-3', 'pb-2.5', 'pb-12');
         }
         if (prayersSec) {
             prayersSec.classList.add('flex-1', 'min-h-0', 'overflow-hidden');
@@ -249,7 +260,7 @@ function syncPrayersFixedLayout(isPrayersTab) {
             bodyEl.classList.remove('h-[100dvh]', 'overflow-hidden');
         }
         if (mainEl) {
-            mainEl.classList.remove('h-[100dvh]', 'overflow-hidden', 'pt-[118px]', 'pb-12', 'pb-2.5', 'pb-6');
+            mainEl.classList.remove('h-[100dvh]', 'overflow-hidden', 'pt-[132px]', 'pt-[118px]', 'pb-12', 'pb-2.5', 'pb-6');
         }
         if (prayersSec) {
             prayersSec.classList.remove('flex-1', 'min-h-0', 'overflow-hidden');
@@ -328,6 +339,7 @@ function switchTab(tabName) {
     }
     syncPrayersFixedLayout(isPrayersTab);
     syncStickyBannersVisibility();
+    requestAnimationFrame(() => syncHeaderSpacer());
     if (tabName === 'mushaf') {
         loadMushafPage(currentMushafPage || 1, 0);
         setMushafFullscreenState(true);
@@ -528,6 +540,7 @@ function initApp() {
     setupMushafSwipe();
     setupGlobalTabsSwipe();
     window.addEventListener('resize', () => {
+        syncHeaderSpacer();
         if (currentTabName === 'mushaf') fitMushafPageToViewport();
     });
     loadPrayerTimesForCurrentDay();
@@ -537,4 +550,8 @@ function initApp() {
     if (typeof initWesalukNotifications === 'function') initWesalukNotifications();
     if (typeof handleNotificationLaunchParams === 'function') handleNotificationLaunchParams();
 }
-window.addEventListener('DOMContentLoaded', initApp);
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}

@@ -1,3 +1,8 @@
+const audioEl = document.getElementById('quranAudioElement');
+const audioProgress = document.getElementById('audioProgress');
+const currentTimeDisplay = document.getElementById('currentTimeDisplay');
+const durationDisplay = document.getElementById('durationDisplay');
+
 /* مشغل التلاوات الصوتية واختيار القراء والتنزيل أوفلاين */
 
 function renderRecitersOptions(filter = '') {
@@ -90,14 +95,51 @@ function filterAudioSurahs() {
 function getSurahUrl(index) {
     return `${recitersData[currentReciter].baseUrl}${(index + 1).toString().padStart(3, '0')}.mp3`;
 }
+function updateAudioProgressUI() {
+    const dur = audioEl.duration;
+    const cur = audioEl.currentTime || 0;
+    if (currentTimeDisplay) currentTimeDisplay.textContent = formatTime(cur);
+    if (dur && isFinite(dur) && dur > 0) {
+        if (audioProgress) audioProgress.value = (cur / dur) * 100;
+        if (durationDisplay) durationDisplay.textContent = formatTime(dur);
+    } else {
+        if (audioProgress) audioProgress.value = 0;
+        if (durationDisplay) durationDisplay.textContent = '00:00';
+    }
+}
+
+function updateMediaSessionMetadata(surahName) {
+    try {
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: `سورة ${surahName}`,
+                artist: recitersData[currentReciter]?.name || 'وصالك',
+                album: 'المصحف المرتل — وصالك',
+                artwork: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }]
+            });
+            navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
+            navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+            navigator.mediaSession.setActionHandler('previoustrack', () => prevSurah());
+            navigator.mediaSession.setActionHandler('nexttrack', () => nextSurah());
+        }
+    } catch (e) {}
+}
+
 function setSurahAudio(index, autoPlay = false) {
     currentSurahIndex = index;
     saveAppState();
     const surahName = surahsList[index];
     document.getElementById('currentSurahTitle').textContent = `سورة ${surahName}`;
     document.getElementById('currentReciterTitle').textContent = recitersData[currentReciter].name;
-    audioEl.src = getSurahUrl(index);
+    const targetUrl = getSurahUrl(index);
+    if (audioEl.src !== targetUrl) {
+        audioEl.src = targetUrl;
+        audioEl.load();
+    }
+    updateAudioProgressUI();
+    updateMediaSessionMetadata(surahName);
     renderAudioSurahs(document.getElementById('surahAudioSearch').value.trim());
+
     if (autoPlay) {
         audioEl.play().then(() => {
             isPlaying = true;
@@ -105,6 +147,7 @@ function setSurahAudio(index, autoPlay = false) {
         }).catch(() => {
             isPlaying = false;
             updatePlayButtonUI();
+            showToast('اضغط زر التشغيل لبدء التلاوة');
         });
     } else {
         isPlaying = false;
@@ -120,13 +163,23 @@ function playSurah(index) {
 }
 function togglePlayPause() {
     if (!audioEl.src) {
-        setSurahAudio(0, true);
+        setSurahAudio(currentSurahIndex || 0, true);
         return;
     }
     if (audioEl.paused) {
         audioEl.play().then(() => {
             isPlaying = true;
             updatePlayButtonUI();
+        }).catch(() => {
+            audioEl.load();
+            audioEl.play().then(() => {
+                isPlaying = true;
+                updatePlayButtonUI();
+            }).catch(() => {
+                isPlaying = false;
+                updatePlayButtonUI();
+                showToast('تعذر تشغيل التلاوة، تأكد من الاتصال بالإنترنت');
+            });
         });
     } else {
         audioEl.pause();
@@ -151,10 +204,16 @@ function updateAutoNextButtonUI() {
     const label = document.getElementById('autoNextLabel');
     if (!btn || !label) return;
     if (autoNextEnabled) {
-        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-emerald-600 text-white border border-emerald-700 shadow-sm transition';
+        btn.style.backgroundColor = '';
+        btn.style.color = '';
+        btn.style.borderColor = '';
         label.textContent = 'تلقائي: مفعل';
     } else {
-        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 transition';
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 border transition';
+        btn.style.backgroundColor = '#F2F3F9';
+        btn.style.color = '#324054';
+        btn.style.borderColor = '#D8DCE8';
         label.textContent = 'تلقائي: متوقف';
     }
 }
@@ -200,11 +259,17 @@ async function downloadSurahByIndex(index) {
 function downloadCurrentSurah() {
     downloadSurahByIndex(currentSurahIndex);
 }
-audioEl.addEventListener('timeupdate', () => {
-    if (audioEl.duration) {
-        audioProgress.value = (audioEl.currentTime / audioEl.duration) * 100;
-        currentTimeDisplay.textContent = formatTime(audioEl.currentTime);
-        durationDisplay.textContent = formatTime(audioEl.duration);
+audioEl.addEventListener('loadedmetadata', updateAudioProgressUI);
+audioEl.addEventListener('durationchange', updateAudioProgressUI);
+audioEl.addEventListener('timeupdate', updateAudioProgressUI);
+audioEl.addEventListener('play', () => {
+    isPlaying = true;
+    updatePlayButtonUI();
+});
+audioEl.addEventListener('pause', () => {
+    if (!audioEl.ended) {
+        isPlaying = false;
+        updatePlayButtonUI();
     }
 });
 audioEl.addEventListener('ended', () => {
@@ -216,7 +281,11 @@ audioEl.addEventListener('ended', () => {
     }
 });
 function seekAudio(val) {
-    if (audioEl.duration) audioEl.currentTime = (val / 100) * audioEl.duration;
+    const dur = audioEl.duration;
+    if (dur && isFinite(dur) && dur > 0) {
+        audioEl.currentTime = (parseFloat(val) / 100) * dur;
+        updateAudioProgressUI();
+    }
 }
 function setVolume(val) {
     audioEl.volume = val;

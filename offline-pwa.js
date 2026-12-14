@@ -118,7 +118,7 @@ async function updateOfflineStatusUI() {
 
     const totalAudioTracks = Object.keys(recitersData).length * 114;
     const cachedAudioCount = await countCachedRecitersSurahs();
-    const isFullAudioFlag = localStorage.getItem('wesaluk_all_reciters_offline_v1') === 'true';
+    let isFullAudioFlag = false; try { isFullAudioFlag = localStorage.getItem('wesaluk_all_reciters_offline_v1') === 'true'; } catch (e) {}
     const isFullAudioReady = isFullAudioFlag || cachedAudioCount >= totalAudioTracks;
 
     if (summaryBadge) {
@@ -218,7 +218,7 @@ async function downloadAllRecitersAudioForOffline() {
         };
 
         await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-        localStorage.setItem('wesaluk_all_reciters_offline_v1', 'true');
+        try { localStorage.setItem('wesaluk_all_reciters_offline_v1', 'true'); } catch (e) {}
         showToast('تم حفظ الترتيل بصوت جميع الشيوخ بالكامل! يعمل الآن بدون إنترنت');
     } catch (e) {
         showToast('تعذر إكمال تحميل بعض التلاوات، حاول مجدداً عند استقرار الإنترنت');
@@ -362,6 +362,7 @@ function syncInstallButtonsVisibility() {
 
     if (headerInstallBtn) {
         headerInstallBtn.classList.toggle('hidden', installed);
+        headerInstallBtn.classList.toggle('flex', !installed);
     }
     if (settingsInstallBtn) {
         settingsInstallBtn.classList.toggle('hidden', installed);
