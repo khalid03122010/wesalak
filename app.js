@@ -230,82 +230,9 @@
 
         async function registerWesalukServiceWorker() {
             if (!('serviceWorker' in navigator)) return;
-            if (location.protocol === 'https:' || location.protocol === 'http:') {
-                try { await navigator.serviceWorker.register('./sw.js', { scope: './' }); return; } catch (e) {}
-            }
-            if (!('serviceWorker' in navigator)) return;
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
             try {
-                const swCode = `
-                    const STATIC_CACHE = '${WESALUK_CACHE_NAME}';
-                    const AUDIO_CACHE = '${WESALUK_AUDIO_CACHE}';
-                    const CORE_URLS = [
-                        self.location.href,
-                        'https://cdn.tailwindcss.com',
-                        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-                        'https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap'
-                    ];
-
-                    self.addEventListener('install', (event) => {
-                        event.waitUntil(
-                            caches.open(STATIC_CACHE).then((cache) => {
-                                return Promise.allSettled(
-                                    CORE_URLS.map((u) => fetch(u, { mode: 'no-cors' }).then((res) => cache.put(u, res)).catch(() => {}))
-                                );
-                            }).then(() => self.skipWaiting())
-                        );
-                    });
-
-                    self.addEventListener('activate', (event) => {
-                        event.waitUntil(self.clients.claim());
-                    });
-
-                    self.addEventListener('fetch', (event) => {
-                        const req = event.request;
-                        if (req.method !== 'GET') return;
-                        const url = req.url;
-
-                        if (url.endsWith('.mp3') || url.includes('mp3quran.net') || url.includes('everyayah.com') || url.includes('adhan')) {
-                            event.respondWith(
-                                caches.open(AUDIO_CACHE).then(async (cache) => {
-                                    const cached = await cache.match(req);
-                                    if (cached) return cached;
-                                    try {
-                                        const netRes = await fetch(req);
-                                        if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
-                                            cache.put(req, netRes.clone()).catch(() => {});
-                                        }
-                                        return netRes;
-                                    } catch (err) {
-                                        return cached || new Response('', { status: 503 });
-                                    }
-                                })
-                            );
-                            return;
-                        }
-
-                        event.respondWith(
-                            caches.open(STATIC_CACHE).then(async (cache) => {
-                                const cached = await cache.match(req, { ignoreSearch: req.mode === 'navigate' });
-                                const fetchPromise = fetch(req).then((netRes) => {
-                                    if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
-                                        cache.put(req, netRes.clone()).catch(() => {});
-                                    }
-                                    return netRes;
-                                }).catch(() => null);
-
-                                if (cached) {
-                                    event.waitUntil(fetchPromise);
-                                    return cached;
-                                }
-                                const netRes = await fetchPromise;
-                                return netRes || new Response('', { status: 503 });
-                            })
-                        );
-                    });
-                `;
-                const blob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(blob);
-                await navigator.serviceWorker.register(swUrl);
+                await navigator.serviceWorker.register('./sw.js', { scope: './' });
             } catch (e) {}
         }
 
@@ -1060,15 +987,14 @@
 
             if (isPrayersTab) {
                 if (bodyEl) {
-                    bodyEl.classList.add('h-[100dvh]', 'overflow-hidden');
-                    bodyEl.classList.remove('pb-32', 'pb-12');
+                    bodyEl.classList.remove('h-[100dvh]', 'h-screen', 'overflow-hidden', 'pb-32', 'pb-12');
                 }
                 if (mainEl) {
-                    mainEl.classList.add('h-[100dvh]', 'overflow-hidden', 'pt-[68px]', 'pb-[68px]');
-                    mainEl.classList.remove('pt-32', 'pt-[118px]', 'pt-20', 'pt-36', 'pb-24', 'pb-5', 'pt-3', 'pb-3', 'pb-2.5', 'pb-6');
+                    mainEl.classList.remove('h-[100dvh]', 'overflow-hidden', 'pt-32', 'pt-[118px]', 'pt-20', 'pt-36', 'pb-24', 'pb-5', 'pt-3', 'pb-3', 'pb-2.5', 'pb-6', 'pb-44', 'pb-28');
+                    mainEl.classList.add('pt-[68px]', 'pb-[68px]');
                 }
                 if (prayersSec) {
-                    prayersSec.classList.add('flex-1', 'min-h-0', 'overflow-hidden');
+                    prayersSec.classList.add('flex-1', 'min-h-0');
                 }
             } else {
                 if (bodyEl) {
@@ -1116,10 +1042,10 @@
             if (bodyEl) {
                 bodyEl.classList.toggle('pb-24', !isMushafTab && !isPrayersTab);
                 bodyEl.classList.toggle('pb-0', isMushafTab && !isPrayersTab);
-                bodyEl.classList.remove('h-screen', 'overflow-hidden');
+                bodyEl.classList.remove('h-screen', 'h-[100dvh]', 'overflow-hidden');
             }
             if (mainEl) {
-                mainEl.classList.remove('overflow-hidden');
+                mainEl.classList.remove('h-[100dvh]', 'overflow-hidden');
                 mainEl.classList.toggle('pt-3', isMushafTab);
                 mainEl.classList.toggle('pt-[82px]', !isMushafTab && !isPrayersTab);
                 mainEl.classList.toggle('pb-3', isMushafTab);
@@ -1180,8 +1106,10 @@
             }
             if (mainEl) {
                 if (fullScreenSubTabs) {
-                    mainEl.classList.remove('pt-[82px]', 'pt-20', 'pt-36', 'pb-24', 'pb-32');
-                    mainEl.classList.add('pt-4', 'pb-28');
+                    mainEl.classList.remove('pt-[82px]', 'pt-20', 'pt-36', 'pb-24', 'pb-32', 'pb-28');
+                    mainEl.classList.add('pt-4', 'pb-44');
+                } else {
+                    mainEl.classList.remove('pb-44', 'pb-28');
                 }
             }
 
@@ -1596,7 +1524,7 @@
                 const isNext = p.key === nextKey;
                 return `
                     <div class="flex-1 min-h-0 px-5 sm:px-7 flex items-center justify-between transition-colors duration-200 ${isNext ? 'bg-emerald-50/90 dark:bg-emerald-950/40' : 'bg-[#fcfbf8] dark:bg-slate-900'}">
-                        <span dir="ltr" class="text-base sm:text-lg font-extrabold ${isNext ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${format12HourArabic(p.time)}</span>
+                        <span dir="ltr" class="text-base sm:text-lg font-extrabold ${isNext ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-200'}">${formatDigitsByPreference(format12HourArabic(p.time))}</span>
                         <div class="flex items-center gap-3">
                             <span class="text-base sm:text-lg font-bold ${isNext ? 'text-emerald-800 dark:text-emerald-300' : 'text-slate-800 dark:text-slate-100'}">${p.name}</span>
                             <span class="w-3 h-3 rounded-full ${isNext ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'}"></span>
@@ -1653,7 +1581,7 @@
             const ss = Math.floor(diffSec % 60).toString().padStart(2, '0');
 
             document.getElementById('nextPrayerSubtitle').textContent = `باقي على ${namesAr[targetKey]}`;
-            document.getElementById('prayerCountdown').textContent = `${hh}:${mm}:${ss}`;
+            document.getElementById('prayerCountdown').textContent = formatDigitsByPreference(`${hh}:${mm}:${ss}`);
 
             const currentHHMM = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
             const adhanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -1746,8 +1674,8 @@
             const bodyEl = document.body;
 
             if (bodyEl) {
-                bodyEl.classList.toggle('h-[100dvh]', isMushafFullscreen || currentTabName === 'prayers');
-                bodyEl.classList.toggle('overflow-hidden', isMushafFullscreen || currentTabName === 'prayers');
+                bodyEl.classList.toggle('h-[100dvh]', isMushafFullscreen);
+                bodyEl.classList.toggle('overflow-hidden', isMushafFullscreen);
                 if (isMushafFullscreen) {
                     bodyEl.classList.remove('pb-32', 'pb-12');
                 }
@@ -1765,8 +1693,8 @@
                 mainEl.classList.toggle('px-0', isMushafFullscreen);
                 mainEl.classList.toggle('pt-0', isMushafFullscreen);
                 mainEl.classList.toggle('pb-0', isMushafFullscreen);
-                mainEl.classList.toggle('h-[100dvh]', isMushafFullscreen || currentTabName === 'prayers');
-                mainEl.classList.toggle('overflow-hidden', isMushafFullscreen || currentTabName === 'prayers');
+                mainEl.classList.toggle('h-[100dvh]', isMushafFullscreen);
+                mainEl.classList.toggle('overflow-hidden', isMushafFullscreen);
             }
             if (shell) {
                 shell.classList.toggle('rounded-3xl', !isMushafFullscreen);
@@ -4194,7 +4122,7 @@
                 if (currentTabName === 'mushaf') fitMushafPageToViewport();
             });
             loadPrayerTimesForCurrentDay();
-            setInterval(updatePrayerCountdownAndAdhan, 1000);
+            setInterval(() => updatePrayerCountdownAndAdhan(), 1000);
             loadHifzSurah(parseInt(hifzSelect.value, 10) || 1);
             switchTab(currentTabName);
         }
@@ -4843,11 +4771,11 @@
 
         // Hook MediaSession into Quran audio playback
         document.addEventListener('DOMContentLoaded', () => {
-            const qAudio = document.getElementById('audioElement');
+            const qAudio = document.getElementById('quranAudioElement');
             if (qAudio) {
                 qAudio.addEventListener('play', () => {
-                    const sTitle = document.getElementById('playerSurahTitle')?.textContent || 'تلاوة قرآنية';
-                    const rName = document.getElementById('playerReciterName')?.textContent || 'وصالك';
+                    const sTitle = document.getElementById('currentSurahTitle')?.textContent || 'تلاوة قرآنية';
+                    const rName = document.getElementById('currentReciterTitle')?.textContent || 'وصالك';
                     updateWesalukMediaSession(sTitle, rName, 'وصالك • التلاوات الصوتية');
                 });
             }
@@ -5907,7 +5835,7 @@
                 setTimeout(() => {
                     try { splash.remove(); } catch (e) { splash.style.display = 'none'; }
                 }, 480);
-            }, 1950);
+            }, 1450);
         })();
 
         // Horizontal swipe ONLY inside #section-index to switch between السور and الأجزاء
@@ -5926,7 +5854,6 @@
                 tracking = false;
                 const dx = e.changedTouches[0].clientX - sx;
                 const dy = e.changedTouches[0].clientY - sy;
-                // Replaced by Turn 15 RTL interactive swipe handler
             }, { passive: true });
         });
 
@@ -6128,32 +6055,5 @@
 
 
 
-        /* === Turn 17: Guard against accidental pull-to-refresh === */
-        (function() {
-            let startY = 0;
-            document.addEventListener('touchstart', (e) => {
-                if (e.touches && e.touches.length === 1) {
-                    startY = e.touches[0].clientY;
-                }
-            }, { passive: true });
-            document.addEventListener('touchmove', (e) => {
-                if (!e.touches || e.touches.length !== 1) return;
-                const dy = e.touches[0].clientY - startY;
-                if (dy <= 0) return; // scrolling down is always allowed
-                // Walk up from touch target to see if any scrollable ancestor can still scroll up
-                let node = e.target;
-                while (node && node !== document.body && node !== document.documentElement) {
-                    const style = window.getComputedStyle(node);
-                    const oy = style.overflowY;
-                    if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight && node.scrollTop > 0) {
-                        return; // allow normal inner scroll
-                    }
-                    node = node.parentElement;
-                }
-                if (window.scrollY <= 0 && (document.scrollingElement ? document.scrollingElement.scrollTop <= 0 : true)) {
-                    if (e.cancelable) e.preventDefault();
-                }
-            }, { passive: false });
-        })();
 
         window.addEventListener('DOMContentLoaded', initApp);
