@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "وصالك | رفيقك اليومي للذكر والقرآن",
+  "short_name": "وصالك",
+  "description": "رفيقك اليومي للقرآن الكريم، مواقيت الصلاة، الأذكار والأدعية، واتجاه القبلة بدون إنترنت.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#047a58",
+  "theme_color": "#047857",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

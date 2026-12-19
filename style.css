@@ -1,0 +1,450 @@
+html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+            font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+        }
+        .font-quran {
+            font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+        }
+        .mushaf-verse-item {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+        }
+        @keyframes verse-hold-glow {
+            0% {
+                background-color: rgba(16, 185, 129, 0.08);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25);
+            }
+            100% {
+                background-color: rgba(16, 185, 129, 0.28);
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+            }
+        }
+        .verse-holding-anim {
+            animation: verse-hold-glow 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            border-radius: 0.65rem;
+            padding: 1px 4px;
+        }
+        @keyframes modal-pop-in {
+            0% {
+                opacity: 0;
+                transform: scale(0.92) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: modal-pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 9999px;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .pulse-effect::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 2px solid #10b981;
+            animation: pulse-ring 1s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        /* الشريط السفلي الثابت */
+        #mainBottomNav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .bottom-nav-btn {
+            color: #cbd5e1;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            cursor: pointer;
+        }
+        .bottom-nav-btn i,
+        .bottom-nav-btn span {
+            pointer-events: none;
+        }
+        .bottom-nav-btn.active {
+            color: #34d399;
+        }
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        #mainBottomNav {
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            bottom: 0 !important;
+        }
+        .bottom-nav-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin-left: auto;
+            margin-right: auto;
+            width: 38px;
+            height: 3px;
+            border-radius: 0 0 9999px 9999px;
+            opacity: 0;
+            transition: opacity 0.16s ease;
+            pointer-events: none;
+        }
+        .bottom-nav-btn.active .bottom-nav-indicator {
+            opacity: 1;
+        }
+
+        /* === Turn 17: Disable Pull-to-Refresh Spinner on Mobile/PWA === */
+        html, body {
+            overscroll-behavior: none !important;
+            overscroll-behavior-y: none !important;
+        }
+        #indexListContainer, #azkarDetailView, #duasFullView, #hadithFullView, #quranAudioView, #hifzFullView, .overflow-y-auto {
+            overscroll-behavior-y: contain;
+        }
+
+
+        #section-prayers {
+            width: 100%;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-top: 6px;
+        }
+        #section-prayers #prayerTimesList > div {
+            padding-top: 1.05rem;
+            padding-bottom: 1.05rem;
+        }
+        /* (#4) Zero stutter across ALL tab switches & Azkar cards */
+        .tab-section {
+            animation: none !important;
+            transition: none !important;
+        }
+        .azkar-cat-card {
+            transition: none !important;
+            will-change: auto;
+        }
+        #azkarHubView {
+            contain: layout style;
+        }
+        /* Fix subtle horizontal shift caused by scrollbar appearing/disappearing */
+        html, body, main {
+            overflow-anchor: none !important;
+        }
+        html, body {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        html::-webkit-scrollbar, body::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        #section-azkar, #azkarHubView, #azkarDetailView {
+            animation: none !important;
+            transition: none !important;
+        }
+
+
+        /* === شاشة الدخول المتحركة (ثانيتان) === */
+        #wesalukSplashScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 44%, #065f46 0%, #033025 58%, #021c16 100%);
+            opacity: 1;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+        #wesalukSplashScreen.splash-exit {
+            opacity: 0;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+        .splash-geo-bg {
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            opacity: 0.14;
+            animation: splashSlowSpin 18s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes splashSlowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .splash-logo-wrap {
+            position: relative;
+            width: 132px;
+            height: 132px;
+            border-radius: 32px;
+            padding: 3px;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.65), rgba(16, 185, 129, 0.35), rgba(251, 191, 36, 0.45));
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255,255,255,0.08);
+            animation: splashLogoIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .splash-logo-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -14px;
+            border-radius: 44px;
+            border: 1.5px solid rgba(251, 191, 36, 0.35);
+            animation: splashHaloPulse 1.6s ease-out infinite;
+            pointer-events: none;
+        }
+        @keyframes splashLogoIn {
+            0% { opacity: 0; transform: scale(0.76) translateY(14px); }
+            70% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes splashHaloPulse {
+            0% { opacity: 0.65; transform: scale(0.92); }
+            100% { opacity: 0; transform: scale(1.26); }
+        }
+        .splash-shimmer-line {
+            width: 0;
+            height: 2px;
+            margin-top: 24px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, #fbbf24, #34d399, transparent);
+            animation: splashLineGrow 0.85s ease 0.32s forwards;
+        }
+        @keyframes splashLineGrow {
+            to { width: 120px; }
+        }
+        .splash-tagline {
+            margin-top: 14px;
+            color: #ecfdf5;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: splashTextIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+        }
+        .splash-sub {
+            margin-top: 4px;
+            color: rgba(167, 243, 208, 0.82);
+            font-size: 0.78rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(8px);
+            animation: splashTextIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.64s forwards;
+        }
+        @keyframes splashTextIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === إيماءات لطيفة وأنيقة لأيقونات الشريط السفلي === */
+        @keyframes bnavIconPop {
+            0% { transform: scale(0.86) translateY(2px); }
+            55% { transform: scale(1.13) translateY(-2px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+        .bottom-nav-btn {
+            transition: color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bottom-nav-btn:active {
+            transform: scale(0.91);
+        }
+        .bottom-nav-btn.active i {
+            animation: bnavIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+            filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.45));
+        }
+        .bottom-nav-btn.active span {
+            transition: color 0.2s ease;
+        }
+        .bottom-nav-btn.active::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: 34px;
+            height: 28px;
+            margin-left: -17px;
+            border-radius: 12px;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.18) 0%, transparent 72%);
+            pointer-events: none;
+        }
+        .bottom-nav-indicator {
+            transition: opacity 0.22s ease;
+        }
+
+
+        /* === إيماءات لمسية هادئة لجميع الأزرار والبطاقات (بدون أضواء مزعجة) === */
+        button:not(.bottom-nav-btn):not(.wesaluk-switch) {
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+        button:not(.bottom-nav-btn):not(.wesaluk-switch):active {
+            transform: scale(0.955);
+        }
+        #mainAppHeader button[onclick*="openSettingsModal"]:active i {
+            transform: rotate(35deg);
+            transition: transform 0.22s ease;
+        }
+        .azkar-cat-card:active {
+            transform: scale(0.975) !important;
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        @keyframes wesalukModalCalmIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #settingsModal:not(.hidden) > div,
+        #wirdBookmarksModal:not(.hidden) > div,
+        #khatmaDuaModal:not(.hidden) > div,
+        #newKhatmaModal:not(.hidden) > div,
+        #wesalukAlertModal:not(.hidden) > div {
+            animation: wesalukModalCalmIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #mainBottomNav {
+            background-color: #064333;
+        }
+        .dark #mainBottomNav {
+            background-color: #042f24;
+        }
+
+
+        /* (#2) مواقيت الصلاة تملأ كامل الارتفاع بين الهيدر والشريط السفلي بلا فراغ */
+        #section-prayers:not(.hidden) {
+            position: fixed;
+            inset-inline: 0;
+            top: 66px;
+            bottom: 68px;
+            display: flex;
+            flex-direction: column;
+            padding: 8px 16px 10px;
+            max-width: 640px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        #section-prayers > div > div:first-child {
+            padding-top: 1.55rem !important;
+            padding-bottom: 1.45rem !important;
+            justify-content: center;
+        }
+        #section-prayers > div > div:first-child > .flex.items-center.justify-between:first-child {
+            margin-bottom: 0.75rem;
+        }
+        #section-prayers #prayerCountdown {
+            margin-top: 0.25rem;
+            margin-bottom: 0.35rem;
+        }
+        #section-prayers > div {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #section-prayers #prayerTimesList {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        #section-prayers #prayerTimesList > div {
+            flex: 1 1 0%;
+            display: flex;
+            align-items: center;
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+
+        /* (#3) حركة انزلاق ناعمة وسلسة عند التبديل بين السور والأجزاء في الفهرس */
+        #indexListContainer {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+            will-change: transform, opacity;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
+
+        /* مفاتيح التبديل الأنيقة */
+        .wesaluk-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: #cbd5e1;
+            border-radius: 9999px;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .dark .wesaluk-switch {
+            background: #334155;
+        }
+        .wesaluk-switch.on {
+            background: #059669;
+        }
+        .wesaluk-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .wesaluk-switch.on::after {
+            transform: translateX(22px);
+        }
+        /* بطاقات الأذكار الملونة */
+        .azkar-cat-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.16s ease, box-shadow 0.2s ease;
+        }
+        .azkar-cat-card:active {
+            transform: scale(0.98);
+        }
+        .azkar-cat-art {
+            position: absolute;
+            left: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 108px;
+            height: 108px;
+            opacity: 0.28;
+            pointer-events: none;
+        }
+        /* بوصلة القبلة */
+        .qibla-dial-ring {
+            transition: transform 0.18s linear;
+            will-change: transform;
+        }
+        .qibla-needle-fill {
+            transition: background-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
+        }
