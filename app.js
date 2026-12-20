@@ -725,6 +725,9 @@
         let currentSurahIndex = 0;
         let isPlaying = false;
         let autoNextEnabled = true;
+        let repeatSurahEnabled = false;
+        let _audioRetryCount = 0;
+        let _audioRetryTimer = null;
         let currentAzkarCategory = 'morning';
         let azkarCounters = {};
         let tasbihCounter = 0;
@@ -818,6 +821,7 @@
                     currentReciter,
                     currentSurahIndex,
                     autoNextEnabled,
+                    repeatSurahEnabled,
                     currentAzkarCategory,
                     azkarDateKey: getTodayDateKey(),
                     azkarCounters,
@@ -878,7 +882,15 @@
             if (typeof state.autoNextEnabled === 'boolean') {
                 autoNextEnabled = state.autoNextEnabled;
             }
+            if (typeof state.repeatSurahEnabled === 'boolean') {
+                repeatSurahEnabled = state.repeatSurahEnabled;
+            }
+            if (autoNextEnabled && repeatSurahEnabled) {
+                repeatSurahEnabled = false;
+            }
+            if (audioEl) audioEl.loop = repeatSurahEnabled;
             updateAutoNextButtonUI();
+            if (typeof updateRepeatSurahButtonUI === 'function') updateRepeatSurahButtonUI();
 
             if (typeof state.searchVerseAudioEnabled === 'boolean') {
                 searchVerseAudioEnabled = state.searchVerseAudioEnabled;
@@ -978,6 +990,13 @@
             const hifzBar = document.getElementById('hifzStickyBanner');
             if (audioBar) audioBar.classList.toggle('hidden', currentTabName !== 'quran-audio');
             if (hifzBar) hifzBar.classList.toggle('hidden', currentTabName !== 'hifz');
+            const hifzScrollBtn = document.getElementById('hifzScrollToggleBtn');
+            if (hifzScrollBtn) {
+                hifzScrollBtn.classList.toggle('hidden', currentTabName !== 'hifz');
+                if (currentTabName === 'hifz' && typeof updateHifzScrollToggleIcon === 'function') {
+                    updateHifzScrollToggleIcon();
+                }
+            }
         }
 
         function syncPrayersFixedLayout(isPrayersTab) {
@@ -3245,6 +3264,12 @@
                         processedTokensCount++;
                         hifzRecapMatchIdx = -1;
                         renderHifzWords();
+                        if (hifzCurrentWordIdx >= hifzWords.length) {
+                            stopHifzListening();
+                            updateHifzStatus('idle', 'ما شاء الله! بارك الله فيك، أتممت التسميع بنجاح ✓');
+                            showToast('ما شاء الله! بارك الله فيك، أتممت التسميع بنجاح ✓');
+                            return;
+                        }
                         const activeEl = document.getElementById(`hifz-word-${hifzCurrentWordIdx}`);
                         if (activeEl) {
                             activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3258,6 +3283,12 @@
                         processedTokensCount += 2;
                         hifzRecapMatchIdx = -1;
                         renderHifzWords();
+                        if (hifzCurrentWordIdx >= hifzWords.length) {
+                            stopHifzListening();
+                            updateHifzStatus('idle', 'ما شاء الله! بارك الله فيك، أتممت التسميع بنجاح ✓');
+                            showToast('ما شاء الله! بارك الله فيك، أتممت التسميع بنجاح ✓');
+                            return;
+                        }
                         continue;
                     }
 
@@ -3853,7 +3884,7 @@
             const reciter = recitersData[reciterKey];
             document.getElementById('selectedReciterLabel').textContent = reciter.name;
             document.getElementById('audioSectionHeading').textContent = `المصحف المرتل بصوت ${reciter.name}`;
-            document.getElementById('audioSectionSubheading').textContent = reciter.sub;
+            const _subH = document.getElementById('audioSectionSubheading'); if (_subH) _subH.textContent = reciter.sub;
             document.getElementById('currentReciterTitle').textContent = reciter.name;
             updateHifzSheikhLabel();
             toggleReciterDropdown();
@@ -3910,23 +3941,55 @@
             return `${recitersData[currentReciter].baseUrl}${(index + 1).toString().padStart(3, '0')}.mp3`;
         }
 
+        function tryPlayQuranAudioWithRetry(attempt = 0) {
+            if (_audioRetryTimer) {
+                clearTimeout(_audioRetryTimer);
+                _audioRetryTimer = null;
+            }
+            const playPromise = audioEl.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    _audioRetryCount = 0;
+                    isPlaying = true;
+                    updatePlayButtonUI();
+                    if ('mediaSession' in navigator) {
+                        try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+                    }
+                }).catch(() => {
+                    if (attempt < 2 && (autoNextEnabled || repeatSurahEnabled || isPlaying)) {
+                        _audioRetryTimer = setTimeout(() => {
+                            tryPlayQuranAudioWithRetry(attempt + 1);
+                        }, 1500 * (attempt + 1));
+                    } else {
+                        isPlaying = false;
+                        updatePlayButtonUI();
+                        if ('mediaSession' in navigator) {
+                            try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+                        }
+                    }
+                });
+            }
+        }
+
         function setSurahAudio(index, autoPlay = false) {
             currentSurahIndex = index;
+            _audioRetryCount = 0;
+            if (_audioRetryTimer) {
+                clearTimeout(_audioRetryTimer);
+                _audioRetryTimer = null;
+            }
             saveAppState();
             const surahName = surahsList[index];
             document.getElementById('currentSurahTitle').textContent = `سورة ${surahName}`;
             document.getElementById('currentReciterTitle').textContent = recitersData[currentReciter].name;
             audioEl.src = getSurahUrl(index);
+            audioEl.loop = repeatSurahEnabled;
+            audioEl.load();
             renderAudioSurahs(document.getElementById('surahAudioSearch').value.trim());
 
             if (autoPlay) {
-                audioEl.play().then(() => {
-                    isPlaying = true;
-                    updatePlayButtonUI();
-                }).catch(() => {
-                    isPlaying = false;
-                    updatePlayButtonUI();
-                });
+                isPlaying = true;
+                tryPlayQuranAudioWithRetry(0);
             } else {
                 isPlaying = false;
                 updatePlayButtonUI();
@@ -3964,9 +4027,15 @@
             if (isPlaying) {
                 btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
                 iconBox.classList.add('pulse-effect');
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+                }
             } else {
                 btn.innerHTML = '<i class="fa-solid fa-play ml-0.5"></i>';
                 iconBox.classList.remove('pulse-effect');
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+                }
             }
             renderAudioSurahs(document.getElementById('surahAudioSearch').value.trim());
         }
@@ -3979,16 +4048,46 @@
                 btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
                 label.textContent = 'تلقائي: مفعل';
             } else {
-                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 transition';
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition';
                 label.textContent = 'تلقائي: متوقف';
+            }
+        }
+
+        function updateRepeatSurahButtonUI() {
+            const btn = document.getElementById('repeatSurahBtn');
+            const label = document.getElementById('repeatSurahLabel');
+            if (!btn || !label) return;
+            if (repeatSurahEnabled) {
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition';
+                label.textContent = 'تكرار: مفعل';
+            } else {
+                btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition';
+                label.textContent = 'تكرار: متوقف';
             }
         }
 
         function toggleAutoNext() {
             autoNextEnabled = !autoNextEnabled;
+            if (autoNextEnabled && repeatSurahEnabled) {
+                repeatSurahEnabled = false;
+                if (audioEl) audioEl.loop = false;
+            }
             updateAutoNextButtonUI();
+            updateRepeatSurahButtonUI();
             saveAppState();
             showToast(autoNextEnabled ? 'تم تفعيل الانتقال التلقائي للسورة التالية' : 'تم إيقاف الانتقال التلقائي');
+        }
+
+        function toggleRepeatSurah() {
+            repeatSurahEnabled = !repeatSurahEnabled;
+            if (repeatSurahEnabled && autoNextEnabled) {
+                autoNextEnabled = false;
+            }
+            if (audioEl) audioEl.loop = repeatSurahEnabled;
+            updateRepeatSurahButtonUI();
+            updateAutoNextButtonUI();
+            saveAppState();
+            showToast(repeatSurahEnabled ? 'تم تفعيل تكرار السورة الحالية تلقائياً' : 'تم إيقاف تكرار السورة');
         }
 
         function nextSurah() {
@@ -4040,11 +4139,31 @@
         });
 
         audioEl.addEventListener('ended', () => {
-            if (autoNextEnabled) {
+            if (repeatSurahEnabled) {
+                audioEl.currentTime = 0;
+                isPlaying = true;
+                tryPlayQuranAudioWithRetry(0);
+            } else if (autoNextEnabled) {
                 nextSurah();
             } else {
                 isPlaying = false;
                 updatePlayButtonUI();
+            }
+        });
+
+        audioEl.addEventListener('error', () => {
+            if (isPlaying && _audioRetryCount < 3) {
+                _audioRetryCount++;
+                const resumeTime = audioEl.currentTime || 0;
+                if (_audioRetryTimer) clearTimeout(_audioRetryTimer);
+                _audioRetryTimer = setTimeout(() => {
+                    audioEl.src = getSurahUrl(currentSurahIndex);
+                    audioEl.load();
+                    try {
+                        if (resumeTime > 2) audioEl.currentTime = resumeTime;
+                    } catch (e) {}
+                    tryPlayQuranAudioWithRetry(0);
+                }, 2000 * _audioRetryCount);
             }
         });
 
@@ -6055,5 +6174,257 @@
 
 
 
+
+
+        /* === اختبار الحفظ العشوائي (اسألني في آية) === */
+        let hifzQuizMode = 'normal'; // 'normal' | 'quiz'
+        let hifzQuizScope = 'all';   // 'all' | 'range'
+        let lastQuizAyahNum = -1;
+
+        function setHifzMode(mode) {
+            hifzQuizMode = mode === 'quiz' ? 'quiz' : 'normal';
+            const panel = document.getElementById('hifzQuizPanel');
+            const normBtn = document.getElementById('hifzModeNormalBtn');
+            const quizBtn = document.getElementById('hifzModeQuizBtn');
+            if (panel) panel.classList.toggle('hidden', hifzQuizMode !== 'quiz');
+            if (normBtn && quizBtn) {
+                if (hifzQuizMode === 'quiz') {
+                    quizBtn.className = 'py-2 rounded-xl bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-extrabold shadow-sm transition';
+                    normBtn.className = 'py-2 rounded-xl text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-extrabold transition';
+                } else {
+                    normBtn.className = 'py-2 rounded-xl bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-extrabold shadow-sm transition';
+                    quizBtn.className = 'py-2 rounded-xl text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-extrabold transition';
+                }
+            }
+            syncHifzQuizRangeBounds();
+        }
+
+        function setHifzQuizScope(scope) {
+            hifzQuizScope = scope === 'range' ? 'range' : 'all';
+            const allBtn = document.getElementById('hifzQuizScopeAllBtn');
+            const rngBtn = document.getElementById('hifzQuizScopeRangeBtn');
+            const inputs = document.getElementById('hifzQuizRangeInputs');
+            if (allBtn && rngBtn) {
+                allBtn.className = hifzQuizScope === 'all'
+                    ? 'px-3 py-1.5 bg-indigo-600 text-white transition'
+                    : 'px-3 py-1.5 text-slate-600 dark:text-slate-300 transition';
+                rngBtn.className = hifzQuizScope === 'range'
+                    ? 'px-3 py-1.5 bg-indigo-600 text-white transition'
+                    : 'px-3 py-1.5 text-slate-600 dark:text-slate-300 transition';
+            }
+            if (inputs) inputs.classList.toggle('hidden', hifzQuizScope !== 'range');
+            syncHifzQuizRangeBounds();
+        }
+
+        function syncHifzQuizRangeBounds() {
+            const hSelect = document.getElementById('hifzSurahSelect');
+            const sNum = parseInt(hSelect?.value, 10) || 1;
+            const fromEl = document.getElementById('hifzQuizFromAyah');
+            const toEl = document.getElementById('hifzQuizToAyah');
+            let maxAyah = 7;
+            if (Array.isArray(hifzWords) && hifzWords.length > 0 && currentLoadedQuizSurahMatches(sNum)) {
+                maxAyah = Math.max(...hifzWords.map((w) => w.ayahNum || 1));
+            } else if (typeof allSurahsMeta !== 'undefined' && Array.isArray(allSurahsMeta)) {
+                const meta = allSurahsMeta.find((s) => s.number === sNum || s.num === sNum);
+                if (meta && (meta.numberOfAyahs || meta.ayahs)) maxAyah = meta.numberOfAyahs || meta.ayahs;
+            }
+            if (fromEl) { fromEl.max = String(maxAyah); if (parseInt(fromEl.value, 10) > maxAyah) fromEl.value = '1'; }
+            if (toEl) {
+                toEl.max = String(maxAyah);
+                const curTo = parseInt(toEl.value, 10);
+                if (!curTo || curTo > maxAyah) toEl.value = String(maxAyah);
+            }
+        }
+
+        function currentLoadedQuizSurahMatches(sNum) {
+            return Number(document.getElementById('hifzSurahSelect')?.value || 0) === Number(sNum);
+        }
+
+        async function openHifzQuizTab() {
+            switchTab('hifz');
+            setHifzMode('quiz');
+            const hSelect = document.getElementById('hifzSurahSelect');
+            if (hSelect && hSelect.value) {
+                await loadHifzSurah(hSelect.value);
+                syncHifzQuizRangeBounds();
+            }
+        }
+
+        async function askRandomHifzQuestion() {
+            stopHifzListening();
+            const hSelect = document.getElementById('hifzSurahSelect');
+            const sNum = parseInt(hSelect?.value, 10) || 1;
+
+            // Ensure current surah words are loaded
+            await loadHifzSurah(sNum);
+            if (!Array.isArray(hifzWords) || hifzWords.length === 0) {
+                showToast('تعذر تحميل آيات السورة حالياً، تأكد من الاتصال أو تنزيل المصحف أوفلاين');
+                return;
+            }
+
+            const ayahNums = Array.from(new Set(hifzWords.map((w) => w.ayahNum))).sort((a, b) => a - b);
+            const minAyah = ayahNums[0] || 1;
+            const maxAyah = ayahNums[ayahNums.length - 1] || 1;
+
+            const surahLabelForMsg = hSelect?.options?.[hSelect.selectedIndex]?.text || `سورة رقم ${sNum}`;
+            let pool = ayahNums;
+            if (hifzQuizScope === 'range') {
+                const fEl = document.getElementById('hifzQuizFromAyah');
+                const tEl = document.getElementById('hifzQuizToAyah');
+                const rawFrom = parseInt(fEl?.value, 10);
+                const rawTo = parseInt(tEl?.value, 10);
+                if (isNaN(rawFrom) || isNaN(rawTo)) {
+                    showToast('يرجى إدخال رقم آية صحيح');
+                    return;
+                }
+                if (rawFrom < minAyah || rawFrom > maxAyah || rawTo < minAyah || rawTo > maxAyah) {
+                    const msg = `${surahLabelForMsg} عدد آياتها ${formatDigitsByPreference(maxAyah)} فقط — اختر رقماً بين ${formatDigitsByPreference(minAyah)} و${formatDigitsByPreference(maxAyah)}`;
+                    showToast(msg);
+                    updateHifzStatus('idle', msg);
+                    return;
+                }
+                let fromA = rawFrom;
+                let toA = rawTo;
+                if (fromA > toA) { const tmp = fromA; fromA = toA; toA = tmp; }
+                if (fEl) fEl.value = String(fromA);
+                if (tEl) tEl.value = String(toA);
+                pool = ayahNums.filter((n) => n >= fromA && n <= toA);
+            }
+            if (!pool.length) pool = ayahNums;
+
+            let chosenAyah = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && chosenAyah === lastQuizAyahNum) {
+                const alt = pool.filter((n) => n !== lastQuizAyahNum);
+                chosenAyah = alt[Math.floor(Math.random() * alt.length)];
+            }
+            lastQuizAyahNum = chosenAyah;
+
+            const targetIdx = hifzWords.findIndex((w) => w.ayahNum === chosenAyah);
+            if (targetIdx === -1) return;
+
+            const ayahWordSlice = hifzWords.filter((w) => w.ayahNum === chosenAyah).map((w) => w.display);
+            const cueCount = Math.min(3, Math.max(1, ayahWordSlice.length - 1));
+            const cueText = ayahWordSlice.slice(0, cueCount).join(' ');
+
+            // Position Hifz engine right at targetIdx so voice recognition checks from there onward
+            hifzCurrentWordIdx = targetIdx;
+            processedTokensCount = 0;
+            hifzRecapMatchIdx = -1;
+            for (let i = 0; i < hifzWords.length; i++) {
+                hifzWords[i].status = i < targetIdx ? 'correct' : 'pending';
+            }
+            renderHifzWords();
+
+            const nextBtn = document.getElementById('hifzQuizNextBtn');
+            if (nextBtn) nextBtn.classList.remove('hidden');
+
+            updateHifzStatus('idle', `ابدأ من قوله تعالى: ﴿ ${cueText} ... ﴾`);
+            showToast(`ابدأ من قوله تعالى: ﴿ ${cueText} ... ﴾`);
+            setTimeout(() => {
+                const activeEl = document.getElementById(`hifz-word-${targetIdx}`);
+                if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 90);
+
+            // تشغيل الآية السابقة بصوت الشيخ المختار إن وُجدت
+            if (chosenAyah > 1) {
+                const prevAyah = chosenAyah - 1;
+                const reciter = recitersData[currentReciter] || recitersData.yasser;
+                const folder = reciter?.ayahFolder || 'Yasser_Ad-Dussary_128kbps';
+                const sPad = String(sNum).padStart(3, '0');
+                const aPad = String(prevAyah).padStart(3, '0');
+                const corrAudio = document.getElementById('hifzCorrectionAudio');
+                if (corrAudio) {
+                    corrAudio.pause();
+                    corrAudio.onerror = () => {};
+                    corrAudio.src = `https://everyayah.com/data/${folder}/${sPad}${aPad}.mp3`;
+                    corrAudio.load();
+                    corrAudio.play().catch(() => {});
+                }
+            }
+        }
+
+        async function handleVerseActionHifzQuiz() {
+            if (!selectedContextVerse) return;
+            const { surahNum, ayahNum } = selectedContextVerse;
+            closeVerseContextModal();
+
+            const hSelect = document.getElementById('hifzSurahSelect');
+            if (hSelect) hSelect.value = String(surahNum);
+
+            switchTab('hifz');
+            setHifzMode('quiz');
+            setHifzQuizScope('range');
+            await loadHifzSurah(surahNum);
+            syncHifzQuizRangeBounds();
+
+            const fEl = document.getElementById('hifzQuizFromAyah');
+            const tEl = document.getElementById('hifzQuizToAyah');
+            const maxAyah = hifzWords.length > 0 ? Math.max(...hifzWords.map((w) => w.ayahNum || 1)) : ayahNum;
+            if (fEl) fEl.value = String(ayahNum);
+            if (tEl) tEl.value = String(maxAyah);
+
+            await askRandomHifzQuestion();
+        }
+
+
+        /* === زر الصعود لأعلى والعودة لنقطة التسميع === */
+        let hifzSavedScrollY = 0;
+        function updateHifzScrollToggleIcon() {
+            const btn = document.getElementById('hifzScrollToggleBtn');
+            const icon = document.getElementById('hifzScrollToggleIcon');
+            if (!btn || !icon) return;
+            const atTop = window.scrollY <= 120;
+            if (atTop) {
+                icon.className = 'fa-solid fa-arrow-down text-base';
+                btn.title = 'النزول إلى موضع التسميع';
+                btn.setAttribute('aria-label', 'النزول إلى موضع التسميع');
+            } else {
+                icon.className = 'fa-solid fa-arrow-up text-base';
+                btn.title = 'الصعود إلى الأعلى';
+                btn.setAttribute('aria-label', 'الصعود إلى الأعلى');
+            }
+        }
+        function toggleHifzScrollPosition() {
+            if (window.scrollY > 120) {
+                hifzSavedScrollY = window.scrollY;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                const icon = document.getElementById('hifzScrollToggleIcon');
+                const btn = document.getElementById('hifzScrollToggleBtn');
+                if (icon) icon.className = 'fa-solid fa-arrow-down text-base';
+                if (btn) {
+                    btn.title = 'النزول إلى موضع التسميع';
+                    btn.setAttribute('aria-label', 'النزول إلى موضع التسميع');
+                }
+            } else {
+                let targetY = hifzSavedScrollY;
+                if (!targetY || targetY <= 120) {
+                    const wordsBox = document.getElementById('hifzWordsContainer');
+                    if (wordsBox) {
+                        const rect = wordsBox.getBoundingClientRect();
+                        targetY = Math.max(0, window.scrollY + rect.top - 16);
+                    } else {
+                        targetY = document.documentElement.scrollHeight;
+                    }
+                }
+                window.scrollTo({ top: targetY, behavior: 'smooth' });
+                const icon = document.getElementById('hifzScrollToggleIcon');
+                const btn = document.getElementById('hifzScrollToggleBtn');
+                if (icon) icon.className = 'fa-solid fa-arrow-up text-base';
+                if (btn) {
+                    btn.title = 'الصعود إلى الأعلى';
+                    btn.setAttribute('aria-label', 'الصعود إلى الأعلى');
+                }
+            }
+        }
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('hifzScrollToggleBtn');
+            if (!btn) return;
+            if (currentTabName !== 'hifz') {
+                btn.classList.add('hidden');
+                return;
+            }
+            btn.classList.remove('hidden');
+            updateHifzScrollToggleIcon();
+        }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', initApp);

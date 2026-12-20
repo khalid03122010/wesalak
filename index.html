@@ -32,6 +32,33 @@
             };
         }
     </script>
+        <style>
+        #wesalukSplashScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 44%, #065f46 0%, #033025 58%, #021c16 100%);
+            overflow: hidden;
+        }
+        #wesalukSplashScreen .splash-logo-wrap {
+            width: 132px;
+            height: 132px;
+            max-width: 132px;
+            max-height: 132px;
+            border-radius: 32px;
+            overflow: hidden;
+        }
+        #wesalukSplashScreen .splash-logo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-[#fcfbf8] text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col pb-32">
@@ -46,7 +73,7 @@
             <circle cx="120" cy="120" r="82" stroke-opacity="0.5"/>
         </svg>
         <div class="splash-logo-wrap">
-            <img src="wesalak-logo.png" alt="وصالك" class="w-full h-full object-cover rounded-[29px]">
+            <img src="wesalak-logo.png" alt="وصالك" width="132" height="132" class="w-full h-full object-cover rounded-[29px]">
         </div>
         <div class="splash-shimmer-line"></div>
         <div class="splash-tagline">وصالك</div>
@@ -92,7 +119,7 @@
         <!-- 0. مواقيت الصلاة -->
         <section id="section-prayers" class="tab-section flex flex-col">
             <div class="rounded-3xl overflow-hidden bg-[#fcfbf8] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col min-h-[calc(100dvh-160px)] shrink-0">
-                <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-3.5 sm:p-4 text-center shrink-0">
+                <div class="bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white p-3.5 sm:p-4 text-center shrink-0 rounded-t-3xl">
                     <div class="flex items-center justify-between text-xs text-emerald-100 mb-1.5">
                         <span id="prayerLocationBadge" class="px-3 py-1 rounded-full bg-white/15 font-bold">
                             <i class="fa-solid fa-location-dot ml-1"></i> الكويت - الجابرية
@@ -117,7 +144,7 @@
                     </div>
                 </div>
 
-                <div id="prayerTimesList" class="flex-1 min-h-0 flex flex-col divide-y-2 divide-slate-200/95 dark:divide-slate-800/95 bg-[#fcfbf8] dark:bg-slate-900"></div>
+                <div id="prayerTimesList" class="flex-1 min-h-0 flex flex-col divide-y-2 divide-slate-200/95 dark:divide-slate-800/95 bg-[#fcfbf8] dark:bg-slate-900 rounded-b-3xl overflow-hidden"></div>
             </div>
         </section>
 
@@ -144,7 +171,6 @@
                         <span class="w-2 h-7 bg-emerald-600 rounded-full inline-block"></span>
                         المصحف المرتل بصوت الشيخ ياسر الدوسري
                     </h2>
-                    <p id="audioSectionSubheading" class="text-sm text-slate-500 dark:text-slate-400 mt-1">اختر السورة للاستماع المباشر أو حفظها أوفلاين (رواية حفص عن عاصم)</p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -275,7 +301,6 @@
                             <i class="fa-solid fa-microphone-lines"></i>
                             المُحفِّظ الذكي (التسميع الصوتي)
                         </h2>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">اقرأ الآيات بصوتك وسيتابع النظام معك، وعند الخطأ سيتوقف ويحدد الكلمة باللون الأحمر</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="hifzSurahSelect" onchange="loadHifzSurah(this.value)" class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-sm focus:outline-none focus:border-emerald-500"></select>
@@ -284,6 +309,52 @@
                             <span>إظهار الكلمات للمساعدة</span>
                         </button>
                     </div>
+                </div>
+
+                <!-- التبديل بين التسميع العادي واختبار الحفظ العشوائي -->
+                <div class="mt-4 grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+                    <button type="button" id="hifzModeNormalBtn" onclick="setHifzMode('normal')" class="py-2 rounded-xl bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-extrabold shadow-sm transition">
+                        <i class="fa-solid fa-microphone-lines ml-1"></i> التسميع العادي
+                    </button>
+                    <button type="button" id="hifzModeQuizBtn" onclick="setHifzMode('quiz')" class="py-2 rounded-xl text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-extrabold transition">
+                        <i class="fa-solid fa-shuffle ml-1"></i> اختبار الحفظ
+                    </button>
+                </div>
+
+                <!-- لوحة إعداد اختبار الحفظ العشوائي -->
+                <div id="hifzQuizPanel" class="hidden mt-4 p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-sm font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-indigo-600 dark:text-indigo-400"></i>
+                            <span>اختر نطاق الاختبار</span>
+                        </div>
+                        <div class="flex rounded-xl border border-indigo-200 dark:border-indigo-700 overflow-hidden text-xs font-extrabold bg-white dark:bg-slate-900">
+                            <button type="button" id="hifzQuizScopeAllBtn" onclick="setHifzQuizScope('all')" class="px-3 py-1.5 bg-indigo-600 text-white transition">السورة كاملة</button>
+                            <button type="button" id="hifzQuizScopeRangeBtn" onclick="setHifzQuizScope('range')" class="px-3 py-1.5 text-slate-600 dark:text-slate-300 transition">من آية إلى آية</button>
+                        </div>
+                    </div>
+
+                    <div id="hifzQuizRangeInputs" class="hidden grid grid-cols-2 gap-3">
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+                            <span class="mb-1 block">من آية رقم</span>
+                            <input type="number" id="hifzQuizFromAyah" min="1" value="1" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-sm font-extrabold text-center focus:outline-none focus:border-indigo-500">
+                        </label>
+                        <label class="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+                            <span class="mb-1 block">إلى آية رقم</span>
+                            <input type="number" id="hifzQuizToAyah" min="1" value="7" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-sm font-extrabold text-center focus:outline-none focus:border-indigo-500">
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="askRandomHifzQuestion()" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-extrabold shadow-sm flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>ابدأ الاختبار</span>
+                        </button>
+                        <button type="button" id="hifzQuizNextBtn" onclick="askRandomHifzQuestion()" class="hidden py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 text-sm font-extrabold transition">
+                            آية أخرى
+                        </button>
+                    </div>
+
                 </div>
 
                 <div id="hifzStatusBanner" class="mt-4 p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-3">
@@ -304,6 +375,11 @@
                 <audio id="hifzCorrectionAudio" preload="none"></audio>
             </div>
         </section>
+
+        <!-- زر التنقل السريع لأعلى / العودة لنقطة التسميع -->
+        <button type="button" id="hifzScrollToggleBtn" onclick="toggleHifzScrollPosition()" class="hidden fixed left-4 bottom-[148px] z-40 w-11 h-11 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-700/30 border border-white/30 flex items-center justify-center transition" title="للأعلى / العودة لموضع التسميع" aria-label="التنقل لأعلى أو العودة لموضعك">
+            <i id="hifzScrollToggleIcon" class="fa-solid fa-arrow-down text-base"></i>
+        </button>
 
         <!-- بانر مثبت لقسم الحفظ والتسميع فقط -->
         <div id="hifzStickyBanner" class="hidden fixed bottom-[68px] inset-x-0 z-40 bg-white dark:bg-slate-900 border-t border-emerald-500/30 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]">
@@ -365,7 +441,7 @@
                         <span class="text-2xl font-extrabold drop-shadow-sm relative z-10">أذكار الصباح</span>
                     </button>
 
-                    <button type="button" onclick="openAzkarCategory('evening')" class="azkar-cat-card w-full h-28 sm:h-32 rounded-3xl px-6 flex items-end justify-start pb-5 text-right text-white shadow-md" style="background: linear-gradient(125deg, #6b21a8 0%, #1e1b4b 100%);">
+                    <button type="button" onclick="openAzkarCategory('evening')" class="azkar-cat-card w-full h-28 sm:h-32 rounded-3xl px-6 flex items-end justify-start pb-5 text-right text-white shadow-md" style="background: linear-gradient(125deg, #4338ca 0%, #1e1b4b 100%);">
                         <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
                             <path d="M68 24 A26 26 0 1 0 88 72 A21 21 0 1 1 68 24 Z"/>
                             <path d="M18 84H102M28 96H92M16 50H32M86 38H102"/>
@@ -374,16 +450,21 @@
                     </button>
 
                     <div class="grid grid-cols-2 gap-3">
-                        <button type="button" onclick="openAzkarCategory('after_prayer')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #10b981 0%, #047857 100%);">
-                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
-                                <circle cx="62" cy="28" r="10"/>
-                                <path d="M52 44 C52 40 72 40 72 44 L76 96 H48 Z"/>
-                                <path d="M40 96 H84"/>
+                        <button type="button" onclick="openAzkarCategory('after_prayer')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.32;">
+                                <path d="M30 96 V60 C30 40 46 28 60 22 C74 28 90 40 90 60 V96"/>
+                                <path d="M40 96 V62 C40 48 50 38 60 33 C70 38 80 48 80 62 V96" stroke-opacity="0.65"/>
+                                <circle cx="60" cy="58" r="5"/>
+                                <circle cx="50" cy="68" r="3.5"/>
+                                <circle cx="70" cy="68" r="3.5"/>
+                                <circle cx="52" cy="80" r="3.5"/>
+                                <circle cx="68" cy="80" r="3.5"/>
+                                <path d="M20 96 H100"/>
                             </svg>
                             <span class="text-lg sm:text-xl font-extrabold relative z-10">بعد الصلاة</span>
                         </button>
 
-                        <button type="button" onclick="openAzkarCategory('sleep')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #c026d3 0%, #701a75 100%);">
+                        <button type="button" onclick="openAzkarCategory('sleep')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #334155 0%, #0f172a 100%);">
                             <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
                                 <path d="M68 24 A30 30 0 1 0 92 78 A24 24 0 1 1 68 24 Z"/>
                                 <path d="M84 30V40M79 35H89M96 48V54M93 51H99"/>
@@ -391,18 +472,7 @@
                             <span class="text-lg sm:text-xl font-extrabold relative z-10">أذكار النوم</span>
                         </button>
 
-                        <button type="button" onclick="openAzkarCategory('mosque')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #f97316 0%, #9a3412 100%);">
-                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
-                                <path d="M22 96 V58 H98 V96"/>
-                                <path d="M36 58 C36 38 84 38 84 58"/>
-                                <path d="M60 22 V36"/>
-                                <path d="M52 96 V76 A8 8 0 0 1 68 76 V96"/>
-                                <path d="M26 58 V30 L32 22 L38 30 V58"/>
-                            </svg>
-                            <span class="text-lg sm:text-xl font-extrabold relative z-10">أذكار المسجد</span>
-                        </button>
-
-                        <button type="button" onclick="openAzkarCategory('wakeup')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #06b6d4 0%, #155e75 100%);">
+                        <button type="button" onclick="openAzkarCategory('wakeup')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #0891b2 0%, #155e75 100%);">
                             <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
                                 <path d="M32 76 A28 28 0 0 1 88 76"/>
                                 <path d="M40 76 A20 20 0 0 1 80 76" stroke-opacity="0.6"/>
@@ -411,20 +481,32 @@
                             <span class="text-lg sm:text-xl font-extrabold relative z-10">الاستيقاظ</span>
                         </button>
 
-                        <button type="button" onclick="openAzkarCategory('ruqyah')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #14b8a6 0%, #115e59 100%);">
-                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round">
-                                <path d="M36 92 V50 A6 6 0 0 1 48 50 V72 M48 44 A6 6 0 0 1 60 44 V72 M60 48 A6 6 0 0 1 72 48 V72 M72 56 A6 6 0 0 1 84 56 V92"/>
-                                <path d="M36 74 H84"/>
-                            </svg>
-                            <span class="text-lg sm:text-xl font-extrabold relative z-10">الرقية الشرعية</span>
+                        <button type="button" onclick="openAzkarCategory('travel')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);">
+                            <i class="fa-solid fa-plane azkar-cat-art flex items-center justify-center text-white" style="font-size: 64px; opacity: 0.3; transform: translateY(-50%) rotate(-32deg);"></i>
+                            <span class="text-lg sm:text-xl font-extrabold relative z-10">دعاء السفر</span>
                         </button>
 
-                        <button type="button" onclick="openAzkarCategory('travel')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #a855f7 0%, #6b21a8 100%);">
-                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 68 L98 40 L74 88 L56 70 L32 82 Z"/>
-                                <path d="M56 70 L98 40"/>
+                        <button type="button" onclick="openAzkarCategory('mosque')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);">
+                            <svg class="azkar-cat-art" viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.34;">
+                                <path d="M18 96 V46 L23 36 L28 46 V96"/>
+                                <path d="M20 58 H26"/>
+                                <path d="M92 96 V46 L97 36 L102 46 V96"/>
+                                <path d="M94 58 H100"/>
+                                <path d="M34 62 C34 40 50 32 60 24 C70 32 86 40 86 62"/>
+                                <path d="M60 24 V16"/>
+                                <path d="M63 14 A4.5 4.5 0 1 0 60 20 A3.5 3.5 0 1 1 63 14 Z" fill="white" stroke="none"/>
+                                <path d="M28 62 H92 V96 H28 Z"/>
+                                <path d="M51 96 V76 A9 9 0 0 1 69 76 V96"/>
+                                <circle cx="40" cy="77" r="3.5"/>
+                                <circle cx="80" cy="77" r="3.5"/>
+                                <path d="M12 96 H108"/>
                             </svg>
-                            <span class="text-lg sm:text-xl font-extrabold relative z-10">دعاء السفر</span>
+                            <span class="text-lg sm:text-xl font-extrabold relative z-10">أذكار المسجد</span>
+                        </button>
+
+                        <button type="button" onclick="openAzkarCategory('ruqyah')" class="azkar-cat-card h-32 sm:h-36 rounded-3xl p-4 flex items-end justify-start text-right text-white shadow-md" style="background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);">
+                            <i class="fa-solid fa-shield-heart azkar-cat-art flex items-center justify-center text-white" style="font-size: 66px; opacity: 0.3;"></i>
+                            <span class="text-lg sm:text-xl font-extrabold relative z-10">الرقية الشرعية</span>
                         </button>
                     </div>
                 </div>
@@ -586,14 +668,12 @@
                 <div class="bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-700 text-white px-4 py-3.5 flex items-center justify-between shadow-sm shrink-0">
                     <h2 class="text-xl font-extrabold">الورد الحالي</h2>
                     <div class="flex items-center gap-2">
-                        <button type="button" onclick="openKhatmaDuaModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="دعاء ختم القرآن">
-                            <i class="fa-solid fa-hand-holding-heart text-base"></i>
+                        <button type="button" onclick="openKhatmaDuaModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center gap-1.5 text-xs font-extrabold transition" title="دعاء الختمة">
+                            <i class="fa-solid fa-hands-praying text-xs"></i>
+                            <span>دعاء الختمة</span>
                         </button>
                         <button type="button" onclick="openLastBookmarkOrAlert()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="الفاصل">
                             <i class="fa-solid fa-bookmark text-base"></i>
-                        </button>
-                        <button type="button" onclick="shareCurrentWird()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition" title="مشاركة">
-                            <i class="fa-solid fa-share-nodes text-base"></i>
                         </button>
                     </div>
                 </div>
@@ -691,7 +771,7 @@
 
         <!-- 9. شاشة التلاوة الرئيسية (ثابتة بدون تمرير عمودي) -->
         <section id="section-recitation" class="tab-section hidden">
-            <div class="fixed inset-x-0 top-[76px] bottom-[68px] z-20 flex flex-col justify-start px-4 pt-3 pb-3 overflow-hidden max-w-2xl mx-auto">
+            <div class="fixed inset-x-0 top-[76px] bottom-[68px] z-20 flex flex-col justify-start px-4 pt-3 pb-6 overflow-y-auto max-w-2xl mx-auto">
             <div class="rounded-3xl bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-700 text-white px-5 py-4 mb-3.5 shadow-md shrink-0">
                 <h2 class="text-xl sm:text-2xl font-extrabold mb-0.5">التلاوة</h2>
                 <p class="text-xs text-emerald-100/90">استمع للقرآن الكريم أو سمّع حفظك بالمُحفّظ الذكي</p>
@@ -728,6 +808,23 @@
                     </div>
                     <div class="flex items-center justify-between text-xs font-extrabold text-amber-700 dark:text-amber-400 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <span>بدء التسميع</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </div>
+                </button>
+
+                <button type="button" onclick="openHifzQuizTab()" class="sm:col-span-2 group text-right p-6 rounded-3xl bg-white dark:bg-slate-900 border border-indigo-500/25 hover:border-indigo-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-shuffle"></i>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">سؤال عشوائي</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-800 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-indigo-400 transition">اختبار الحفظ (اسألني في آية)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">اختر السورة كاملة أو نطاق آيات محدد، وسيخرج لك النظام آية عشوائية تكملها بصوتك مع تصحيح فوري.</p>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-extrabold text-indigo-700 dark:text-indigo-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <span>ابدأ الاختبار</span>
                         <i class="fa-solid fa-arrow-left"></i>
                     </div>
                 </button>
@@ -826,9 +923,9 @@
                         <i class="fa-solid fa-backward-step text-lg"></i>
                     </button>
 
-                    <button type="button" onclick="downloadCurrentSurah()" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white transition" title="حفظ السورة للاستماع بدون إنترنت">
-                        <i class="fa-solid fa-download"></i>
-                        <span>حفظ أوفلاين</span>
+                    <button type="button" onclick="toggleRepeatSurah()" id="repeatSurahBtn" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="تكرار السورة الحالية تلقائياً">
+                        <i class="fa-solid fa-repeat"></i>
+                        <span id="repeatSurahLabel">تكرار: متوقف</span>
                     </button>
                 </div>
                 <div class="w-full flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400" dir="ltr">
@@ -843,7 +940,7 @@
                 <input type="range" min="0" max="1" step="0.05" value="1" oninput="setVolume(this.value)" class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-emerald-600">
             </div>
         </div>
-        <audio id="quranAudioElement" preload="none"></audio>
+        <audio id="quranAudioElement" preload="auto"></audio>
     </div>
 
     <!-- نافذة خيارات الآية عند الضغط المطول في المصحف -->
@@ -904,6 +1001,20 @@
                         <span class="text-right">
                             <span class="block">الانتقال للحفظ والتسميع</span>
                             <span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">بدء التسميع مباشرة من هذه الآية</span>
+                        </span>
+                    </span>
+                    <i class="fa-solid fa-chevron-left text-xs opacity-80"></i>
+                </button>
+
+                <!-- 4. اختبار الحفظ (سؤال عشوائي من الآية) -->
+                <button type="button" onclick="handleVerseActionHifzQuiz()" class="w-full p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 active:scale-[0.99] text-indigo-900 dark:text-indigo-200 border border-indigo-300/70 dark:border-indigo-800/70 font-bold text-sm flex items-center justify-between transition">
+                    <span class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+                            <i class="fa-solid fa-shuffle"></i>
+                        </span>
+                        <span class="text-right">
+                            <span class="block">اختبار الحفظ (اسألني)</span>
+                            <span class="block text-[11px] font-normal text-indigo-700/80 dark:text-indigo-300/80">تسميع عشوائي يبدأ نطاقه من هذه الآية</span>
                         </span>
                     </span>
                     <i class="fa-solid fa-chevron-left text-xs opacity-80"></i>

@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'wesalak-assets-v21';
+const STATIC_CACHE = 'wesalak-assets-v26';
 const CORE_FILES = [
   './',
   './index.html',
@@ -65,4 +65,23 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});
+
+self.addEventListener('push', (e) => {
+  let data = { title: 'وصالك', body: 'تذكير من تطبيق وصالك' };
+  try {
+    if (e.data) data = Object.assign(data, e.data.json());
+  } catch (err) {
+    if (e.data) data.body = e.data.text();
+  }
+  e.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './icon-192.png',
+      badge: './badge-96.png',
+      dir: 'rtl',
+      lang: 'ar',
+      vibrate: [200, 100, 200]
+    })
+  );
 });

@@ -369,7 +369,8 @@ html, body {
             min-height: max-content;
             display: flex;
             flex-direction: column;
-            overflow: visible;
+            overflow: hidden;
+            border-radius: 1.5rem;
         }
         #section-prayers #prayerTimesList {
             flex: 1 1 auto;
