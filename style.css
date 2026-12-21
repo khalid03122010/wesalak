@@ -453,3 +453,46 @@ html, body {
         .qibla-needle-fill {
             transition: background-color 0.25s ease, fill 0.25s ease, stroke 0.25s ease;
         }
+
+/* === iPhone & Small Screen Safe-Area / Compatibility Fixes === */
+:root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+}
+header {
+    padding-top: max(0px, env(safe-area-inset-top, 0px));
+}
+#mainBottomNav {
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+}
+#audioPlayerBar, #hifzStickyBanner {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+#azkarProgressFooter {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.h-\[100dvh\] {
+    height: 100vh;
+    height: 100dvh;
+}
+.min-h-\[100dvh\] {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+.overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 380px) {
+    #mainBottomNav button span {
+        font-size: 10px;
+    }
+    #audioPlayerBar .flex.items-center.gap-3 {
+        gap: 0.45rem;
+    }
+    #autoNextBtn, #repeatSurahBtn {
+        font-size: 10.5px;
+        padding: 0.25rem 0.5rem;
+    }
+}

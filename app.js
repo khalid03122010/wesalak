@@ -958,17 +958,42 @@
         }
 
         function copyText(text) {
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('تم النسخ إلى الحافظة');
-            } catch (e) {
-                showToast('تعذر النسخ');
+            if (!text) {
+                showToast('لا يوجد نص للنسخ');
+                return;
             }
-            document.body.removeChild(temp);
+            const fallbackCopy = () => {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                temp.setAttribute('readonly', '');
+                temp.style.position = 'fixed';
+                temp.style.top = '-9999px';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.focus();
+                temp.select();
+                temp.setSelectionRange(0, text.length);
+                let ok = false;
+                try {
+                    ok = document.execCommand('copy');
+                } catch (e) {
+                    ok = false;
+                }
+                document.body.removeChild(temp);
+                showToast(ok ? 'تم النسخ إلى الحافظة' : 'تعذر النسخ');
+            };
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('تم النسخ إلى الحافظة');
+                }).catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+        }
+        window._hadithCopyStore = [];
+        function copyHadithByIdx(idx) {
+            const txt = window._hadithCopyStore[idx];
+            if (txt) copyText(txt);
         }
 
         function toggleDarkMode() {
@@ -1842,6 +1867,14 @@
                 return;
             }
 
+            const verseSurahName = surahsList[surahNum - 1] || `رقم ${surahNum}`;
+            if (typeof updateWesalukMediaSession === 'function') {
+                updateWesalukMediaSession(`سورة ${verseSurahName} • آية ${ayahNum}`, reciter.name || 'وصالك', 'وصالك • تلاوة الآية');
+            }
+            if ('mediaSession' in navigator) {
+                try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+            }
+
             let settled = false;
             const handleEndedOrMuted = () => {
                 if (settled) return;
@@ -1849,6 +1882,9 @@
                 vAudio.onended = null;
                 vAudio.onerror = null;
                 vAudio.onvolumechange = null;
+                if ('mediaSession' in navigator && !isPlaying) {
+                    try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+                }
                 beginVerseHighlightFadeOut();
             };
 
@@ -2334,7 +2370,7 @@
                         'font-bold'
                     );
                 });
-            }, 1450);
+            }, 900);
         }
 
         function scheduleVerseHighlightFade(delayMs = 2000) {
@@ -3493,17 +3529,19 @@
             const isMorningOrEvening = category === 'morning' || category === 'evening';
             if (toggleWrap) {
                 toggleWrap.classList.toggle('hidden', !isMorningOrEvening);
-                toggleWrap.classList.toggle('flex', isMorningOrEvening);
+                toggleWrap.classList.toggle('grid', isMorningOrEvening);
+                toggleWrap.classList.toggle('grid-cols-2', isMorningOrEvening);
+                toggleWrap.classList.remove('flex');
             }
             const btnM = document.getElementById('btn-azkar-morning');
             const btnE = document.getElementById('btn-azkar-evening');
             if (btnM && btnE && isMorningOrEvening) {
                 if (category === 'morning') {
-                    btnM.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white transition flex items-center gap-1.5';
-                    btnE.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5';
+                    btnM.className = 'w-full py-2.5 px-3 rounded-xl text-sm font-extrabold bg-amber-500 text-white transition flex items-center justify-center gap-2';
+                    btnE.className = 'w-full py-2.5 px-3 rounded-xl text-sm font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2';
                 } else {
-                    btnE.className = 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition flex items-center gap-1.5';
-                    btnM.className = 'px-4 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-1.5';
+                    btnE.className = 'w-full py-2.5 px-3 rounded-xl text-sm font-extrabold bg-indigo-600 text-white transition flex items-center justify-center gap-2';
+                    btnM.className = 'w-full py-2.5 px-3 rounded-xl text-sm font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2';
                 }
             }
             renderAzkar(category);
@@ -3625,9 +3663,214 @@
             `).join('');
         }
 
+        function escapeHtmlSafe(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function buildHighlightedArabicRegex(token) {
+            const diac = '[\u064B-\u065F\u0670\u0640]*';
+            const mapChar = (ch) => {
+                if ('اأإآٱ'.includes(ch)) return '[اأإآٱ]';
+                if ('يىئ'.includes(ch)) return '[يىئ]';
+                if ('ةه'.includes(ch)) return '[ةه]';
+                if ('وؤ'.includes(ch)) return '[وؤ]';
+                return ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            };
+            const body = [...token].map(mapChar).join(diac) + diac;
+            // Word boundary so short words like "لا" don't match inside "قلابة" or "الملائكة"
+            return new RegExp('(^|[^\u0621-\u064A\u064B-\u065F\u0670\u0640])(' + body + ')(?=$|[^\u0621-\u064A\u064B-\u065F\u0670\u0640])', 'gi');
+        }
+
+        function highlightHadithForSearch(rawText, queryStr) {
+            const text = String(rawText || '');
+            const normQ = normalizeArabicForSearch(queryStr || '');
+            const tokens = normQ ? normQ.split(' ').filter((t) => t.length >= 2) : [];
+
+            const highlightKeywords = (segment, isMatn) => {
+                let html = escapeHtmlSafe(segment);
+                tokens.forEach((tok) => {
+                    try {
+                        const rx = buildHighlightedArabicRegex(tok);
+                        html = html.replace(rx, '$1<mark class="bg-emerald-200/80 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-100 font-extrabold px-0.5 rounded">$2</mark>');
+                    } catch (e) {}
+                });
+                return isMatn
+                    ? `<span class="text-emerald-700 dark:text-emerald-400 font-bold">${html}</span>`
+                    : `<span class="text-slate-900 dark:text-slate-100">${html}</span>`;
+            };
+
+            // 1. If the hadith has quoted speech ("..." or «...»), keep ALL narrator/isnad text in BLACK
+            //    and color ONLY the quoted prophetic speech (matn) in GREEN.
+            const quoteRx = /("[^"]+"|«[^»]+»)/g;
+            if (quoteRx.test(text)) {
+                quoteRx.lastIndex = 0;
+                let result = '';
+                let lastIdx = 0;
+                let match;
+                while ((match = quoteRx.exec(text)) !== null) {
+                    if (match.index > lastIdx) {
+                        result += highlightKeywords(text.slice(lastIdx, match.index), false);
+                    }
+                    result += highlightKeywords(match[0], true);
+                    lastIdx = match.index + match[0].length;
+                }
+                if (lastIdx < text.length) {
+                    result += highlightKeywords(text.slice(lastIdx), false);
+                }
+                return result;
+            }
+
+            // 2. Fallback when no quote marks exist: diacritic-tolerant split on common prophetic markers
+            const D = '[\u064B-\u065F\u0670\u0640]*';
+            const mk = (w) => [...w].join(D) + D;
+            const splitRx = new RegExp(
+                '(' + mk('قال') + '\s+' + mk('رسول') + '\s+' + mk('الله') +
+                '|' + mk('قال') + '\s+' + mk('النبي') +
+                '|' + mk('عن') + '\s+' + mk('النبي') +
+                '|' + mk('أن') + '\s+' + mk('رسول') + '\s+' + mk('الله') +
+                '|' + mk('سمعت') + '\s+' + mk('رسول') + '\s+' + mk('الله') +
+                '|' + mk('فقال') + ')[^:]{0,40}:?\s*'
+            );
+            const m = text.match(splitRx);
+            if (m && m.index !== undefined) {
+                const splitIdx = m.index + m[0].length;
+                return highlightKeywords(text.slice(0, splitIdx), false) + highlightKeywords(text.slice(splitIdx), true);
+            }
+
+            // 3. No quote or marker: keep full text readable (black) and highlight search words dark green
+            return highlightKeywords(text, false);
+        }
+
+        let _globalHadithSearchTimer = null;
+        let _globalHadithCacheLoading = false;
         function filterHadithBooks() {
-            const q = document.getElementById('hadithBookSearchInput')?.value || '';
+            const q = (document.getElementById('hadithBookSearchInput')?.value || '').trim();
             renderHadithBooksGrid(q);
+            const outBox = document.getElementById('hadithGlobalSearchResults');
+            if (!outBox) return;
+            if (q.length < 2) {
+                outBox.classList.add('hidden');
+                outBox.innerHTML = '';
+                return;
+            }
+            if (_globalHadithSearchTimer) clearTimeout(_globalHadithSearchTimer);
+            _globalHadithSearchTimer = setTimeout(() => runGlobalHadithSearch(q), 220);
+        }
+
+        async function runGlobalHadithSearch(queryStr, forceFetchStarter = false) {
+            const outBox = document.getElementById('hadithGlobalSearchResults');
+            if (!outBox) return;
+            const normQ = normalizeArabicForSearch(queryStr);
+            const tokens = normQ.split(' ').filter(Boolean);
+            if (!tokens.length) {
+                outBox.classList.add('hidden');
+                return;
+            }
+
+            outBox.classList.remove('hidden');
+            outBox.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-500/25 text-center text-xs font-bold text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-spinner fa-spin text-emerald-600 ml-1.5"></i>
+                    جاري البحث عن «${escapeHtmlSafe(queryStr)}» في كتب الحديث...
+                </div>`;
+
+            const matches = [];
+            let searchedBooksCount = 0;
+
+            for (const book of hadithBooksCatalog) {
+                let list = null;
+                if (activeHadithBook && activeHadithBook.id === book.id && currentBookAllHadiths.length > 0) {
+                    list = currentBookAllHadiths;
+                } else {
+                    const cached = await offlineDBGet('kv', `hadith_book_${book.id}`);
+                    if (cached && Array.isArray(cached.hadiths) && cached.hadiths.length > 0) {
+                        list = cached.hadiths;
+                    }
+                }
+                if (list) {
+                    searchedBooksCount++;
+                    for (const h of list) {
+                        if (tokens.every((tok) => (h.normText || normalizeArabicForSearch(h.text)).includes(tok))) {
+                            matches.push({ book, hadith: h });
+                            if (matches.length >= 25) break;
+                        }
+                    }
+                }
+                if (matches.length >= 25) break;
+            }
+
+            // If user clicked "fetch starter books" or nothing cached yet, fetch Bukhari & Nawawi automatically
+            if ((forceFetchStarter || searchedBooksCount === 0) && !_globalHadithCacheLoading) {
+                _globalHadithCacheLoading = true;
+                try {
+                    const starterIds = ['bukhari', 'muslim', 'nawawi'];
+                    for (const sid of starterIds) {
+                        const bObj = hadithBooksCatalog.find((b) => b.id === sid);
+                        if (!bObj) continue;
+                        const cached = await offlineDBGet('kv', `hadith_book_${bObj.id}`);
+                        if (cached && Array.isArray(cached.hadiths) && cached.hadiths.length > 0) continue;
+                        const fetched = await fetchHadithBookCollection(bObj);
+                        if (Array.isArray(fetched) && fetched.length > 0) {
+                            searchedBooksCount++;
+                            for (const h of fetched) {
+                                if (tokens.every((tok) => (h.normText || normalizeArabicForSearch(h.text)).includes(tok))) {
+                                    matches.push({ book: bObj, hadith: h });
+                                    if (matches.length >= 25) break;
+                                }
+                            }
+                        }
+                        if (matches.length >= 25) break;
+                    }
+                } finally {
+                    _globalHadithCacheLoading = false;
+                }
+            }
+
+            if (matches.length === 0) {
+                outBox.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 text-center">
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">لم يُعثر على حديث يطابق «${escapeHtmlSafe(queryStr)}» في الكتب المحمّلة (${searchedBooksCount} كتاب)</p>
+                        <button type="button" onclick="runGlobalHadithSearch('${queryStr.replace(/'/g, "\'")}', true)" class="mt-3 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            بحث في أمهات الكتب (البخاري ومسلم والنووية)
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            window._hadithGlobalCopyStore = matches.map((m) => `${m.hadith.text} — [${m.book.title} - حديث رقم ${m.hadith.number}]`);
+            outBox.innerHTML = `
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">
+                        نتائج البحث في الأحاديث (${matches.length})
+                    </h3>
+                    <span class="text-[11px] font-bold text-slate-500">تم البحث في ${searchedBooksCount} كتاب</span>
+                </div>
+                <div class="space-y-2.5">
+                    ${matches.map((m, idx) => `
+                        <div onclick="openHadithBook('${m.book.id}', '${queryStr.replace(/'/g, "\'")}', ${JSON.stringify(m.hadith.number)})" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-emerald-500/25 hover:border-emerald-600 shadow-sm transition active:scale-[0.99]">
+                            <div class="flex items-center justify-between gap-2 mb-2 text-xs">
+                                <span class="font-extrabold text-slate-900 dark:text-slate-100">${escapeHtmlSafe(m.book.title)} • حديث رقم ${m.hadith.number}</span>
+                                <span class="text-slate-600 dark:text-slate-300 font-bold">${escapeHtmlSafe(m.hadith.grade || '')}</span>
+                            </div>
+                            <p class="font-quran text-lg leading-[1.95] text-slate-900 dark:text-slate-100 mb-3 text-justify">
+                                ${highlightHadithForSearch(m.hadith.text, queryStr)}
+                            </p>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                                <span class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
+                                    <span>اضغط للانتقال إلى الحديث</span>
+                                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                                </span>
+                                <button type="button" onclick="event.stopPropagation(); copyText(window._hadithGlobalCopyStore[${idx}])" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 transition">
+                                    <i class="fa-regular fa-copy"></i> نسخ
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
         }
 
         function backToHadithBooks() {
@@ -3692,7 +3935,7 @@
             return fallbackList;
         }
 
-        async function openHadithBook(bookId) {
+        async function openHadithBook(bookId, initialQuery = '', targetNumber = null) {
             const bookObj = hadithBooksCatalog.find((b) => b.id === bookId);
             if (!bookObj) return;
 
@@ -3726,8 +3969,25 @@
             if (!activeHadithBook || activeHadithBook.id !== bookObj.id) return;
 
             currentBookAllHadiths = hadiths;
-            currentFilteredHadiths = hadiths;
-            renderHadithCardsList();
+            if (initialQuery && initialQuery.trim()) {
+                const insideEl = document.getElementById('hadithInsideSearchInput');
+                if (insideEl) insideEl.value = initialQuery.trim();
+                document.getElementById('clearHadithSearchBtn')?.classList.remove('hidden');
+                filterHadithsInsideBook(initialQuery.trim());
+            } else {
+                currentFilteredHadiths = hadiths;
+                renderHadithCardsList();
+            }
+            if (targetNumber !== null) {
+                setTimeout(() => {
+                    const targetEl = document.getElementById(`hadith-card-${targetNumber}`);
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        targetEl.classList.add('ring-2', 'ring-emerald-600');
+                        setTimeout(() => targetEl.classList.remove('ring-2', 'ring-emerald-600'), 2800);
+                    }
+                }, 120);
+            }
         }
 
         let hadithInsideSearchTimer = null;
@@ -3793,11 +4053,15 @@
                 return;
             }
 
+            const activeSearchQ = (document.getElementById('hadithInsideSearchInput')?.value || '').trim();
             const visibleSlice = currentFilteredHadiths.slice(0, hadithDisplayLimit);
-            container.innerHTML = visibleSlice.map((h) => {
-                const safeCopyText = `${h.text} — [${activeHadithBook.title} - حديث رقم ${h.number}]`.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, ' ');
+            window._hadithCopyStore = visibleSlice.map((h) => `${h.text} — [${activeHadithBook.title} - حديث رقم ${h.number}]`);
+            container.innerHTML = visibleSlice.map((h, idx) => {
+                const bodyHtml = activeSearchQ
+                    ? highlightHadithForSearch(h.text, activeSearchQ)
+                    : `«${escapeHtmlSafe(h.text)}»`;
                 return `
-                    <article class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/40 shadow-sm transition">
+                    <article id="hadith-card-${h.number}" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/40 shadow-sm transition">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800">
                                 <i class="fa-solid fa-hashtag text-[10px]"></i>
@@ -3808,16 +4072,16 @@
                             </span>
                         </div>
 
-                        <p class="font-quran text-xl sm:text-2xl leading-[2.05] text-slate-800 dark:text-slate-100 mb-4 text-justify">
-                            «${h.text}»
+                        <p class="font-quran text-xl sm:text-2xl leading-[2.05] text-slate-900 dark:text-slate-100 mb-4 text-justify">
+                            ${bodyHtml}
                         </p>
 
                         <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
-                            <span class="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                            <span class="text-slate-900 dark:text-slate-100 font-bold flex items-center gap-1.5">
                                 <i class="fa-solid fa-certificate text-amber-500"></i>
                                 ${h.grade}
                             </span>
-                            <button type="button" onclick="copyText('${safeCopyText}')" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-emerald-600 text-slate-600 dark:text-slate-300 hover:text-white font-bold flex items-center gap-1.5 transition">
+                            <button type="button" onclick="copyHadithByIdx(${idx})" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold flex items-center gap-1.5 transition">
                                 <i class="fa-regular fa-copy"></i>
                                 <span>نسخ الحديث</span>
                             </button>
@@ -5848,11 +6112,10 @@
 
         // (#2) Android hardware/gesture Back Button handler via History API (prevents exiting app!)
         let wesalukHandlingPopstate = false;
-        function pushWesalukBackGuard() {
-            if (wesalukHandlingPopstate) return;
+        function pushWesalukBackGuard(force = false) {
             try {
-                if (!history.state || history.state.wesalukGuard !== true) {
-                    history.pushState({ wesalukGuard: true }, '');
+                if (force || !history.state || history.state.wesalukGuard !== true) {
+                    history.pushState({ wesalukGuard: true, ts: Date.now() }, '');
                 }
             } catch (e) {}
         }
@@ -5917,19 +6180,24 @@
             return false; // Already at home screen with nothing open
         }
 
+        let _lastHomeBackToastAt = 0;
         window.addEventListener('popstate', () => {
             wesalukHandlingPopstate = true;
             const handled = handleWesalukHardwareBack();
             wesalukHandlingPopstate = false;
-            if (handled) {
-                // Keep a guard entry in history so the next Back tap also stays inside the app
-                setTimeout(pushWesalukBackGuard, 0);
+            // Synchronously re-push guard so rapid double back gestures NEVER exit the app!
+            pushWesalukBackGuard(true);
+            if (!handled && Date.now() - _lastHomeBackToastAt > 1800) {
+                _lastHomeBackToastAt = Date.now();
+                showToast('أنت في الصفحة الرئيسية');
             }
         });
 
-        // Push initial guard on load and on navigation
+        // Push a 3-deep guard stack on load so rapid back swipes never hit browser exit
         window.addEventListener('DOMContentLoaded', () => {
-            pushWesalukBackGuard();
+            pushWesalukBackGuard(true);
+            pushWesalukBackGuard(true);
+            pushWesalukBackGuard(true);
         });
         const _t11OrigSwitchTab = switchTab;
         switchTab = function(tabName) {
@@ -5954,7 +6222,7 @@
                 setTimeout(() => {
                     try { splash.remove(); } catch (e) { splash.style.display = 'none'; }
                 }, 480);
-            }, 1450);
+            }, 900);
         })();
 
         // Horizontal swipe ONLY inside #section-index to switch between السور and الأجزاء

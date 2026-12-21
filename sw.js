@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'wesalak-assets-v26';
+const STATIC_CACHE = 'wesalak-assets-v28';
 const CORE_FILES = [
   './',
   './index.html',
