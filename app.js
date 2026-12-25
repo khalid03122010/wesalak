@@ -2,7 +2,7 @@
            1. محرك العمل بدون إنترنت المتكامل (Service Worker + IndexedDB + Cache API)
            ========================================================================= */
         const WESALUK_OFFLINE_DB_NAME = 'wesaluk_offline_vault_v1';
-        const WESALUK_CACHE_NAME = 'wesalak-assets-v33';
+        const WESALUK_CACHE_NAME = 'wesalak-assets-v34';
         const WESALUK_AUDIO_CACHE = 'wesaluk-audio-v1';
         let wesalukOfflineDB = null;
         let deferredInstallPrompt = null;
@@ -7371,6 +7371,7 @@ document.addEventListener('visibilitychange', () => {
 /* =========================================================================
    Web Push (VAPID) Server Client — Real Closed-App Notifications
    ========================================================================= */
+const WESALAK_DEFAULT_PUSH_SERVER_URL = 'https://wesalak.onrender.com';
 const WESALAK_PUSH_SERVER_KEY = 'wesalak_push_server_url_v1';
 const WESALAK_PUSH_ENDPOINT_KEY = 'wesalak_push_endpoint_v1';
 
@@ -7386,7 +7387,7 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 function getPushServerUrl() {
-    return (localStorage.getItem(WESALAK_PUSH_SERVER_KEY) || '').trim().replace(/\/+$/, '');
+    return (localStorage.getItem(WESALAK_PUSH_SERVER_KEY) || WESALAK_DEFAULT_PUSH_SERVER_URL).trim().replace(/\/+$/, '');
 }
 
 function updateWebPushUI(connected, labelText) {
@@ -7402,7 +7403,7 @@ function updateWebPushUI(connected, labelText) {
     if (testBtn) testBtn.classList.toggle('hidden', !connected);
     if (connectBtn) {
         const sp = connectBtn.querySelector('span');
-        if (sp) sp.textContent = connected ? 'تحديث الربط' : 'ربط وتفعيل الإشعارات';
+        if (sp) sp.textContent = connected ? 'تحديث الإشعارات' : 'تفعيل الإشعارات';
     }
 }
 
@@ -7433,7 +7434,7 @@ async function syncScheduleToPushServer(explicitPayload) {
 
 async function connectWebPushServer() {
     const input = document.getElementById('webPushServerUrlInput');
-    const serverUrl = (input?.value || '').trim().replace(/\/+$/, '');
+    const serverUrl = (input?.value || getPushServerUrl()).trim().replace(/\/+$/, '');
     if (!serverUrl || !/^https?:\/\//i.test(serverUrl)) {
         showToast('أدخل رابط سيرفر صالح يبدأ بـ https://');
         return;
@@ -7513,10 +7514,14 @@ if (typeof syncNotificationScheduleToSW === 'function') {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-    const savedUrl = getPushServerUrl();
+    const serverUrl = getPushServerUrl();
     const input = document.getElementById('webPushServerUrlInput');
-    if (input && savedUrl) input.value = savedUrl;
-    if (savedUrl && localStorage.getItem(WESALAK_PUSH_ENDPOINT_KEY)) {
-        updateWebPushUI(true, 'متصل ✓');
+    if (input) input.value = serverUrl;
+    if (localStorage.getItem(WESALAK_PUSH_ENDPOINT_KEY)) {
+        updateWebPushUI(true, 'مفعّل ✓');
+        setTimeout(() => syncScheduleToPushServer(), 1800);
+    } else if ('Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator && 'PushManager' in window) {
+        // Silently connect returning users who already allowed notifications
+        setTimeout(() => connectWebPushServer().catch(() => {}), 2200);
     }
 });
