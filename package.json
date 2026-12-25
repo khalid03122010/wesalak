@@ -1,0 +1,16 @@
+{
+  "name": "wesalak-push-server",
+  "version": "1.0.0",
+  "description": "Web Push (VAPID) backend server for Wesalak closed-app prayer & adhkar notifications",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "gen-keys": "node -e \"const wp = require('web-push'); console.log(JSON.stringify(wp.generateVAPIDKeys(), null, 2));\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3",
+    "web-push": "^3.6.7"
+  }
+}

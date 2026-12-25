@@ -9,8 +9,8 @@
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "ar",
-  "background_color": "#064e3b",
-  "theme_color": "#064e3b",
+  "background_color": "#033025",
+  "theme_color": "#033025",
   "icons": [
     {
       "src": "icon-192.png",

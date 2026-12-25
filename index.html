@@ -73,7 +73,7 @@
             <circle cx="120" cy="120" r="82" stroke-opacity="0.5"/>
         </svg>
         <div class="splash-logo-wrap">
-            <img src="wesalak-logo.png" alt="وصالك" width="132" height="132" class="w-full h-full object-cover rounded-[29px]">
+            <img src="wesalak-logo.png" onerror="this.onerror=null;this.src='icon-192.png';" alt="وصالك" width="132" height="132" class="w-full h-full object-cover rounded-[29px]">
         </div>
         <div class="splash-shimmer-line"></div>
         <div class="splash-tagline">وصالك</div>
@@ -84,7 +84,7 @@
         <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl overflow-hidden shadow-md shadow-emerald-900/25 ring-1 ring-amber-300/35 shrink-0 bg-emerald-900">
-                    <img id="wesalukBrandLogoImg" src="wesalak-logo.png" alt="شعار تطبيق وصالك" class="w-full h-full object-cover block">
+                    <img id="wesalukBrandLogoImg" src="wesalak-logo.png" onerror="this.onerror=null;this.src='icon-192.png';" alt="شعار تطبيق وصالك" class="w-full h-full object-cover block">
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-xl font-extrabold bg-gradient-to-l from-emerald-700 to-teal-600 dark:from-emerald-400 dark:to-amber-300 bg-clip-text text-transparent leading-tight truncate">
@@ -669,7 +669,7 @@
             <div class="fixed inset-x-0 top-0 bottom-[68px] z-30 flex flex-col bg-[#f5f3ec] dark:bg-slate-950">
                 <!-- الهيدر العلوي للورد -->
                 <div class="bg-gradient-to-l from-emerald-800 via-emerald-700 to-teal-700 text-white px-4 py-3.5 flex items-center justify-between shadow-sm shrink-0">
-                    <h2 class="text-xl font-extrabold">الورد الحالي</h2>
+                    <h2 class="text-xl font-extrabold">وردك اليومي</h2>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="openKhatmaDuaModal()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center gap-1.5 text-xs font-extrabold transition" title="دعاء الختمة">
                             <i class="fa-solid fa-hands-praying text-xs"></i>
@@ -786,7 +786,7 @@
                         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
                             <i class="fa-solid fa-headphones"></i>
                         </div>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">6 قراء</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" id="recitationHubCountBadge">7 قراء</span>
                     </div>
                     <div>
                         <h3 class="text-xl font-extrabold text-slate-800 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition">التلاوات الصوتية</h3>
@@ -947,7 +947,7 @@
     </div>
 
     <!-- نافذة خيارات الآية عند الضغط المطول في المصحف -->
-    <div id="verseContextModal" onclick="if(event.target === this) closeVerseContextModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="verseContextModal" onclick="if(event.target === this) closeVerseContextModal()" class="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-md w-full p-5 border border-emerald-500/30 shadow-2xl relative animate-fade-in">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800">
                 <div class="flex items-center gap-2">
@@ -1027,7 +1027,7 @@
     </div>
 
     <!-- نافذة تفسير الآية من مصادر إسلامية موثوقة -->
-    <div id="verseTafsirModal" onclick="if(event.target === this) closeVerseTafsirModal()" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="verseTafsirModal" onclick="if(event.target === this) closeVerseTafsirModal()" class="fixed inset-0 z-[80] bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-emerald-500/30 shadow-2xl relative max-h-[88vh] flex flex-col">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-800 shrink-0">
                 <div>
@@ -1063,7 +1063,7 @@
     </div>
 
     <!-- نافذة السبحة الإلكترونية -->
-    <div id="tasbihModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="tasbihModal" class="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 border border-emerald-500/30 shadow-2xl relative text-center">
             <button type="button" onclick="closeTasbihModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
@@ -1097,7 +1097,7 @@
     </div>
 
     <!-- نافذة الإعدادات والمحفوظات والعمل بدون إنترنت -->
-    <div id="settingsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="settingsModal" class="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-[#fcfbf8] dark:bg-slate-900 rounded-3xl max-w-lg w-full p-6 border border-emerald-500/30 shadow-2xl relative max-h-[90vh] overflow-y-auto">
             <button type="button" onclick="closeSettingsModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-red-500 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
@@ -1177,7 +1177,7 @@
                                 <i class="fa-solid fa-headphones"></i> الترتيل الصوتي لجميع الشيوخ أوفلاين
                             </span>
                             <span id="offlineAudioSummaryBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                                0 / 684 سورة
+                                0 / 798 سورة
                             </span>
                         </div>
                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
@@ -1192,11 +1192,39 @@
                                 <div id="offlineAudioProgressBar" class="h-full bg-teal-600 transition-all duration-200" style="width: 0%"></div>
                             </div>
                         </div>
-                        <button type="button" id="downloadAllRecitersBtn" onclick="downloadAllRecitersAudioForOffline()" class="w-full px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                            <i class="fa-solid fa-cloud-arrow-down"></i>
-                            <span>تنزيل الترتيل بصوت جميع الشيوخ أوفلاين</span>
+                        <button type="button" id="downloadAllRecitersBtn" onclick="toggleReciterDownloadMenu(event)" aria-haspopup="menu" aria-expanded="false" aria-controls="reciterDownloadOriginMenu" class="w-full px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-sm transition">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-down"></i>
+                                <span>اختر الشيخ لتحميل التلاوات أوفلاين</span>
+                            </span>
+                            <i id="downloadRecitersMenuChevron" class="fa-solid fa-chevron-up text-[11px] transition-transform duration-200"></i>
                         </button>
                     </div>
+                
+                    <div id="webPushServerCard" class="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 mt-3">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bell"></i> خادم إشعارات الخلفية (Web Push)
+                            </span>
+                            <span id="webPushStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                                غير متصل
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-2.5">
+                            لوصول تنبيهات الصلاة والأذكار والتطبيق مغلق تماماً، الصق رابط سيرفر <code class="font-mono text-[10px]">push-server</code> المرفق بعد رفعه على Render أو Railway.
+                        </p>
+                        <input id="webPushServerUrlInput" type="url" dir="ltr" placeholder="https://wesalak-push.onrender.com" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs mb-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="webPushConnectBtn" onclick="connectWebPushServer()" class="flex-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-link"></i>
+                                <span>ربط وتفعيل الإشعارات</span>
+                            </button>
+                            <button type="button" id="webPushTestBtn" onclick="sendTestWebPush()" class="hidden px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+                                اختبار
+                            </button>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="hidden">
@@ -1275,13 +1303,14 @@
         </div>
     </div>
 
-    <!-- الشريط السفلي الثابت (ورد اليوم | الأذكار | الصلاة | الفهرس | التلاوة) -->
+    <!-- الشريط السفلي الثابت (الورد | الأذكار | الصلاة | المصحف | التلاوة) -->
     <nav id="mainBottomNav" class="fixed bottom-0 inset-x-0 z-50 h-[68px] bg-[#064333] dark:bg-emerald-950 border-t border-emerald-300/25 shadow-[0_-4px_16px_rgba(0,0,0,0.22)] overflow-hidden" style="contain: layout style;">
-        <div class="max-w-3xl mx-auto h-full grid grid-cols-5 items-center px-1">
+        <div class="bottom-nav-grid max-w-3xl mx-auto h-full grid grid-cols-5 items-center px-1 relative">
+            <span id="bottomNavActivePill" aria-hidden="true"></span>
             <button type="button" onclick="onBottomNavTabClick('wird')" id="bnav-wird" class="bottom-nav-btn min-w-0 h-full flex flex-col items-center justify-center gap-1 relative overflow-hidden">
                 <span class="bottom-nav-indicator bg-emerald-400"></span>
                 <i class="fa-solid fa-book-open text-lg"></i>
-                <span class="text-[11px] font-bold">ورد اليوم</span>
+                <span class="text-[11px] font-bold">الورد</span>
             </button>
 
             <button type="button" onclick="onAzkarBottomNavClick()" id="bnav-azkar" class="bottom-nav-btn min-w-0 h-full flex flex-col items-center justify-center gap-1 relative overflow-hidden">
@@ -1299,7 +1328,7 @@
             <button type="button" onclick="switchTab('index')" id="bnav-index" class="bottom-nav-btn min-w-0 h-full flex flex-col items-center justify-center gap-1 relative overflow-hidden">
                 <span class="bottom-nav-indicator bg-emerald-400"></span>
                 <i class="fa-solid fa-list-ul text-lg"></i>
-                <span class="text-[11px] font-bold">الفهرس</span>
+                <span class="text-[11px] font-bold">المصحف</span>
             </button>
 
             <button type="button" onclick="onBottomNavTabClick('recitation')" id="bnav-recitation" class="bottom-nav-btn min-w-0 h-full flex flex-col items-center justify-center gap-1 relative overflow-hidden">
@@ -1451,11 +1480,48 @@
     </div>
 
     <!-- إشعار منبثق -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[110] bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
         <span id="toastMsg">تم النسخ بنجاح</span>
     </div>
 
     <script src="app.js"></script>
+
+    <!-- قائمة اختيار القارئ للتحميل أوفلاين (Origin-Aware Menu + Button-to-Progress) -->
+    <div id="reciterDownloadOriginBackdrop" class="origin-menu-backdrop" onclick="closeReciterDownloadMenu()"></div>
+    <div id="reciterDownloadOriginMenu" class="origin-menu-panel" role="menu" aria-label="قائمة الشيوخ لتحميل التلاوات">
+        <div class="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0 bg-teal-50/70 dark:bg-slate-800/70">
+            <div>
+                <h4 class="text-sm font-extrabold text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-headphones text-teal-600 dark:text-teal-400"></i>
+                    <span>تحميل التلاوات حسب القارئ</span>
+                </h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الشيخ لحفظ سوره الـ 114 على جهازك</p>
+            </div>
+            <button type="button" onclick="closeReciterDownloadMenu()" class="w-8 h-8 rounded-full bg-white dark:bg-slate-700 text-slate-500 dark:text-slate-300 hover:text-red-500 flex items-center justify-center shadow-sm transition shrink-0" title="إغلاق">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+        <div id="reciterDownloadMenuList" class="p-3 space-y-2 overflow-y-auto flex-1"></div>
+        <div class="p-3 pt-2 border-t border-slate-200/80 dark:border-slate-800 shrink-0 bg-slate-50/80 dark:bg-slate-900/80">
+            <button type="button" id="b2pDownloadAllBtn" onclick="downloadAllRecitersFromMenu(this)" class="b2p-btn b2p-btn-wide">
+                <span class="b2p-progress-fill"></span>
+                <span class="b2p-label">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span>تحميل جميع الشيوخ (798 سورة)</span>
+                </span>
+                <span class="b2p-progress-content" dir="ltr">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span class="b2p-pct">0%</span>
+                    <span class="b2p-count text-[10px] opacity-90"></span>
+                </span>
+                <span class="b2p-done-content">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>تم تحميل جميع الشيوخ</span>
+                </span>
+            </button>
+        </div>
+    </div>
+
 </body>
 </html>

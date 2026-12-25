@@ -2,7 +2,7 @@
            1. محرك العمل بدون إنترنت المتكامل (Service Worker + IndexedDB + Cache API)
            ========================================================================= */
         const WESALUK_OFFLINE_DB_NAME = 'wesaluk_offline_vault_v1';
-        const WESALUK_CACHE_NAME = 'wesaluk-assets-v1';
+        const WESALUK_CACHE_NAME = 'wesalak-assets-v33';
         const WESALUK_AUDIO_CACHE = 'wesaluk-audio-v1';
         let wesalukOfflineDB = null;
         let deferredInstallPrompt = null;
@@ -87,7 +87,7 @@
 
             const totalAudioTracks = Object.keys(recitersData).length * 114;
             const cachedAudioCount = await countCachedRecitersSurahs();
-            const isFullAudioFlag = localStorage.getItem('wesaluk_all_reciters_offline_v1') === 'true';
+            const isFullAudioFlag = false; // Always verify real cached track count instead of blind flag
             const isFullAudioReady = isFullAudioFlag || cachedAudioCount >= totalAudioTracks;
 
             if (summaryBadge) {
@@ -107,7 +107,13 @@
             }
 
             if (audioCard) {
-                audioCard.classList.toggle('hidden', isFullAudioReady);
+                // Keep card visible so users can inspect or add new reciters anytime
+                audioCard.classList.remove('hidden');
+            }
+            const hubBadge = document.getElementById('recitationHubCountBadge');
+            if (hubBadge) {
+                const count = Object.keys(recitersData).length;
+                hubBadge.textContent = `${count} قراء`;
             }
 
             if (vaultSection) {
@@ -187,7 +193,7 @@
                 };
 
                 await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-                localStorage.setItem('wesaluk_all_reciters_offline_v1', 'true');
+                /* completion tracked accurately per reciter */
                 showToast('تم حفظ الترتيل بصوت جميع الشيوخ بالكامل! يعمل الآن بدون إنترنت');
             } catch (e) {
                 showToast('تعذر إكمال تحميل بعض التلاوات، حاول مجدداً عند استقرار الإنترنت');
@@ -435,7 +441,8 @@
             alafasy: { name: "الشيخ مشاري راشد العفاسي", shortName: "مشاري العفاسي", sub: "المصحف المرتل بصوت الشيخ مشاري العفاسي (رواية حفص عن عاصم)", baseUrl: "https://server8.mp3quran.net/afs/", ayahFolder: "Alafasy_128kbps" },
             maher: { name: "الشيخ ماهر المعيقلي", shortName: "ماهر المعيقلي", sub: "المصحف المرتل بصوت الشيخ ماهر المعيقلي (رواية حفص عن عاصم)", baseUrl: "https://server12.mp3quran.net/maher/", ayahFolder: "MaherAlMuaiqly128kbps" },
             nasser: { name: "الشيخ ناصر القطامي", shortName: "ناصر القطامي", sub: "تلاوات مختارة بصوت الشيخ ناصر القطامي (رواية حفص عن عاصم)", baseUrl: "https://server6.mp3quran.net/qtm/", ayahFolder: "Nasser_Alqatami_128kbps" },
-            minshawi: { name: "الشيخ محمد صديق المنشاوي", shortName: "المنشاوي", sub: "المصحف المرتل بصوت الشيخ محمد صديق المنشاوي رحمه الله", baseUrl: "https://server10.mp3quran.net/minsh/", ayahFolder: "Minshawy_Murattal_128kbps" }
+            minshawi: { name: "الشيخ محمد صديق المنشاوي", shortName: "المنشاوي", sub: "المصحف المرتل بصوت الشيخ محمد صديق المنشاوي رحمه الله", baseUrl: "https://server10.mp3quran.net/minsh/", ayahFolder: "Minshawy_Murattal_128kbps" },
+            hassan_saleh: { name: "الشيخ حسن صالح", shortName: "حسن صالح", sub: "المصحف المرتل بصوت الشيخ حسن صالح (رواية حفص عن عاصم)", baseUrl: "https://server16.mp3quran.net/h_saleh/Rewayat-Hafs-A-n-Assem/", ayahFolder: "Alafasy_128kbps", ayahFallbackFolder: "Alafasy_128kbps" }
         };
 
         const prayerRegions = {
@@ -1658,7 +1665,7 @@
 
             showToast(`حان الآن موعد ${prayerLabel} — بصوت ${m.name}`);
 
-            if ('Notification' in window) {
+            if ('Notification' in window && (typeof wesalukExtras === 'undefined' || wesalukExtras.adhanNotifEnabled !== false)) {
                 const sendNotif = () => {
                     try {
                         showCalmWesalukNotification(`وصالك • ${prayerLabel}`, `حان الآن موعد ${prayerLabel} — بصوت ${m.name}`, true);
@@ -4586,19 +4593,22 @@
 
         /* نظام الإشعارات الهادئة بأيقونة وصالك بجانب الساعة وصورة الشعار في البنر */
         async function showCalmWesalukNotification(title, body, isAdhan = false) {
-            const iconUrl = document.getElementById('appFavicon')?.href || document.getElementById('wesalukBrandLogoImg')?.src || undefined;
-            const badgeUrl = typeof WESALUK_BADGE_ICON_DATA === 'string' && WESALUK_BADGE_ICON_DATA.startsWith('data:')
+            const iconUrl = './icon-192.png';
+            const badgeUrl = (typeof WESALUK_BADGE_ICON_DATA === 'string' && WESALUK_BADGE_ICON_DATA.length > 0)
                 ? WESALUK_BADGE_ICON_DATA
-                : iconUrl;
+                : './badge-96.png';
 
             const options = {
                 body: body,
                 icon: iconUrl,
                 badge: badgeUrl,
+                dir: 'rtl',
+                lang: 'ar',
                 tag: isAdhan ? 'wesaluk-adhan' : 'wesaluk-reminder',
                 renotify: true,
+                requireInteraction: Boolean(isAdhan),
                 silent: false,
-                vibrate: isAdhan ? [180, 100, 180] : [120]
+                vibrate: isAdhan ? [220, 100, 220, 100, 220] : [140, 80, 140]
             };
 
             try {
@@ -6696,3 +6706,817 @@
         }, { passive: true });
 
         window.addEventListener('DOMContentLoaded', initApp);
+
+
+/* =========================================================================
+   Upgrades: Tab Pill Slide + Origin-Aware Menu + Button-to-Progress
+             + Background Notification Sync (IndexedDB + PeriodicSync)
+   ========================================================================= */
+
+// --- 1. Tab Pill Slide Controller (RTL/LTR safe) ---
+let bottomNavPillInitialized = false;
+
+function updateBottomNavActivePill(instant = false) {
+    const nav = document.getElementById('mainBottomNav');
+    if (!nav) return;
+    const grid = nav.querySelector('.bottom-nav-grid') || nav.firstElementChild;
+    const pill = document.getElementById('bottomNavActivePill');
+    const activeBtn = nav.querySelector('.bottom-nav-btn.active');
+    if (!grid || !pill || !activeBtn) return;
+
+    const gridRect = grid.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    if (!gridRect.width || !btnRect.width) return;
+
+    const horizontalInset = 3;
+    const pillWidth = Math.max(44, btnRect.width - horizontalInset * 2);
+    const pillLeft = (btnRect.left - gridRect.left) + horizontalInset;
+
+    if (instant || !bottomNavPillInitialized) {
+        const prevTransition = pill.style.transition;
+        pill.style.transition = 'none';
+        pill.style.width = `${pillWidth}px`;
+        pill.style.transform = `translate3d(${pillLeft}px, 0, 0)`;
+        pill.classList.add('is-ready');
+        // Force reflow once before re-enabling transition
+        void pill.offsetWidth;
+        pill.style.transition = prevTransition;
+        bottomNavPillInitialized = true;
+    } else {
+        pill.style.width = `${pillWidth}px`;
+        pill.style.transform = `translate3d(${pillLeft}px, 0, 0)`;
+        pill.classList.add('is-ready');
+    }
+}
+
+
+// Block navigation behind open Settings/dialog modals
+if (typeof switchTab === 'function') {
+    const _origSwitchTabModalGuard = switchTab;
+    switchTab = function(tabName) {
+        const sm = document.getElementById('settingsModal');
+        if (sm && !sm.classList.contains('hidden')) {
+            return;
+        }
+        return _origSwitchTabModalGuard.apply(this, arguments);
+    };
+}
+
+// Wrap switchTab cleanly so Tab Pill Slide always follows active tab
+if (typeof switchTab === 'function') {
+    const _origSwitchTabForPill = switchTab;
+    switchTab = function(tabName) {
+        const res = _origSwitchTabForPill.apply(this, arguments);
+        requestAnimationFrame(() => updateBottomNavActivePill(false));
+        return res;
+    };
+}
+
+// Also hook direct bnav active updates when opening Mushaf from Index/Wird
+if (typeof openSurahFromIndex === 'function') {
+    const _origOpenSurah = openSurahFromIndex;
+    openSurahFromIndex = function() {
+        const res = _origOpenSurah.apply(this, arguments);
+        requestAnimationFrame(() => updateBottomNavActivePill(false));
+        return res;
+    };
+}
+
+if (typeof openCurrentWirdInMushaf === 'function') {
+    const _origOpenWirdMushaf = openCurrentWirdInMushaf;
+    openCurrentWirdInMushaf = function() {
+        const res = _origOpenWirdMushaf.apply(this, arguments);
+        requestAnimationFrame(() => updateBottomNavActivePill(false));
+        return res;
+    };
+}
+
+window.addEventListener('resize', () => updateBottomNavActivePill(true));
+window.addEventListener('orientationchange', () => setTimeout(() => updateBottomNavActivePill(true), 120));
+
+// --- 2. Per-Reciter Cache Counting + Origin-Aware Menu + Button-to-Progress ---
+const activeReciterDownloads = {};
+
+async function countCachedSurahsByReciter() {
+    const counts = {};
+    Object.keys(recitersData).forEach((k) => { counts[k] = 0; });
+    try {
+        if (!('caches' in window)) return counts;
+        const cache = await caches.open(WESALUK_AUDIO_CACHE);
+        const keys = await cache.keys();
+        const urlSet = new Set(keys.map((req) => req.url));
+        Object.entries(recitersData).forEach(([key, rec]) => {
+            let c = 0;
+            for (let i = 1; i <= 114; i++) {
+                if (urlSet.has(`${rec.baseUrl}${String(i).padStart(3, '0')}.mp3`)) c++;
+            }
+            counts[key] = c;
+        });
+    } catch (e) {}
+    return counts;
+}
+
+function setB2PButtonState(btn, state, pct = 0, countText = '') {
+    if (!btn) return;
+    const fill = btn.querySelector('.b2p-progress-fill');
+    const pctEl = btn.querySelector('.b2p-pct');
+    const countEl = btn.querySelector('.b2p-count');
+
+    btn.classList.remove('is-loading', 'is-done', 'is-error');
+    if (state === 'loading') {
+        btn.classList.add('is-loading');
+        btn.disabled = true;
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (fill) fill.style.width = `${clamped}%`;
+        if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (countEl) countEl.textContent = countText ? `(${countText})` : '';
+    } else if (state === 'done') {
+        btn.classList.add('is-done');
+        btn.disabled = true;
+        if (fill) fill.style.width = '100%';
+    } else if (state === 'error') {
+        btn.classList.add('is-error');
+        btn.disabled = false;
+        if (fill) fill.style.width = '0%';
+    } else {
+        btn.disabled = false;
+        if (fill) fill.style.width = '0%';
+    }
+}
+
+async function renderReciterDownloadMenu() {
+    const listEl = document.getElementById('reciterDownloadMenuList');
+    if (!listEl) return;
+
+    const counts = await countCachedSurahsByReciter();
+    const totalAll = Object.keys(recitersData).length * 114;
+    let cachedAll = 0;
+
+    listEl.innerHTML = '';
+    Object.entries(recitersData).forEach(([key, rec]) => {
+        const cached = counts[key] || 0;
+        cachedAll += cached;
+        const isDone = cached >= 114;
+        const isRunning = Boolean(activeReciterDownloads[key]);
+
+        const row = document.createElement('div');
+        row.className = 'origin-menu-item';
+        row.setAttribute('role', 'menuitem');
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1 text-right';
+        info.innerHTML = `
+            <p class="text-xs font-extrabold text-slate-800 dark:text-slate-100 truncate">${rec.name}</p>
+            <p id="reciterCachedMeta-${key}" class="text-[11px] font-bold ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">
+                ${isDone ? 'محفوظ بالكامل (114 / 114 سورة)' : `${cached} / 114 سورة محفوظة`}
+            </p>
+        `;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `b2pReciterBtn-${key}`;
+        btn.className = 'b2p-btn' + (isDone ? ' is-done' : isRunning ? ' is-loading' : '');
+        btn.innerHTML = `
+            <span class="b2p-progress-fill" style="width:${isDone ? 100 : (isRunning ? (activeReciterDownloads[key].pct || 0) : 0)}%"></span>
+            <span class="b2p-label">
+                <i class="fa-solid fa-cloud-arrow-down text-[10px]"></i>
+                <span>${cached > 0 && !isDone ? 'استكمال' : 'تحميل'}</span>
+            </span>
+            <span class="b2p-progress-content" dir="ltr">
+                <span class="b2p-pct">${isRunning ? (activeReciterDownloads[key].pct || 0) : 0}%</span>
+                <span class="b2p-count text-[10px] opacity-90">${isRunning ? `(${activeReciterDownloads[key].done || 0}/114)` : ''}</span>
+            </span>
+            <span class="b2p-done-content">
+                <i class="fa-solid fa-check"></i>
+                <span>تم</span>
+            </span>
+        `;
+        btn.disabled = isDone || isRunning;
+        btn.onclick = () => downloadSingleReciterAudio(key, btn);
+
+        row.appendChild(info);
+        row.appendChild(btn);
+        listEl.appendChild(row);
+    });
+
+    const allBtn = document.getElementById('b2pDownloadAllBtn');
+    if (allBtn && !isDownloadingAllRecitersAudio) {
+        const labelSpan = allBtn.querySelector('.b2p-label span');
+        if (labelSpan) labelSpan.textContent = `تحميل جميع الشيوخ (${totalAll} سورة)`;
+        setB2PButtonState(allBtn, cachedAll >= totalAll ? 'done' : 'idle');
+    }
+}
+
+function positionOriginAwareMenu(triggerBtn, menuPanel) {
+    if (!triggerBtn || !menuPanel) return;
+    const rect = triggerBtn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const menuWidth = Math.min(360, vw - 28);
+    const estHeight = Math.min(vh * 0.72, 480);
+
+    // Horizontal positioning clamped safely inside viewport
+    const triggerCenterX = rect.left + rect.width / 2;
+    let left = triggerCenterX - menuWidth / 2;
+    left = Math.max(14, Math.min(vw - menuWidth - 14, left));
+
+    // Prefer opening above the button if there is less space below
+    const spaceBelow = vh - rect.bottom - 16;
+    const spaceAbove = rect.top - 16;
+    let top;
+    let originY;
+    if (spaceBelow < estHeight && spaceAbove > spaceBelow) {
+        top = Math.max(16, rect.top - estHeight - 10);
+        originY = Math.min(estHeight, rect.top - top);
+    } else {
+        top = Math.min(vh - estHeight - 16, rect.bottom + 10);
+        originY = 0;
+    }
+
+    const originX = Math.max(16, Math.min(menuWidth - 16, triggerCenterX - left));
+
+    menuPanel.style.width = `${menuWidth}px`;
+    menuPanel.style.left = `${left}px`;
+    menuPanel.style.top = `${top}px`;
+    menuPanel.style.transformOrigin = `${originX}px ${originY}px`;
+}
+
+async function toggleReciterDownloadMenu(event) {
+    const trigger = event?.currentTarget || document.getElementById('downloadAllRecitersBtn');
+    const menu = document.getElementById('reciterDownloadOriginMenu');
+    const backdrop = document.getElementById('reciterDownloadOriginBackdrop');
+    const chevron = document.getElementById('downloadRecitersMenuChevron');
+    if (!menu || !backdrop) return;
+
+    const isOpen = menu.classList.contains('is-open');
+    if (isOpen) {
+        closeReciterDownloadMenu();
+        return;
+    }
+
+    await renderReciterDownloadMenu();
+    positionOriginAwareMenu(trigger, menu);
+    backdrop.classList.add('is-open');
+    requestAnimationFrame(() => {
+        menu.classList.add('is-open');
+    });
+    if (trigger) trigger.setAttribute('aria-expanded', 'true');
+    if (chevron) chevron.style.transform = 'rotate(180deg)';
+}
+
+function closeReciterDownloadMenu() {
+    const menu = document.getElementById('reciterDownloadOriginMenu');
+    const backdrop = document.getElementById('reciterDownloadOriginBackdrop');
+    const trigger = document.getElementById('downloadAllRecitersBtn');
+    const chevron = document.getElementById('downloadRecitersMenuChevron');
+    if (menu) menu.classList.remove('is-open');
+    if (backdrop) backdrop.classList.remove('is-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    if (chevron) chevron.style.transform = 'rotate(0deg)';
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeReciterDownloadMenu();
+});
+
+async function downloadSingleReciterAudio(reciterKey, btnEl) {
+    const rec = recitersData[reciterKey];
+    if (!rec || activeReciterDownloads[reciterKey]) return;
+    if (!navigator.onLine) {
+        showToast('أنت غير متصل بالإنترنت حالياً؛ اتصل بالشبكة لتحميل التلاوات');
+        return;
+    }
+    if (!('caches' in window)) {
+        showToast('متصفحك لا يدعم حفظ الصوتيات أوفلاين');
+        return;
+    }
+
+    const btn = btnEl || document.getElementById(`b2pReciterBtn-${reciterKey}`);
+    const metaEl = document.getElementById(`reciterCachedMeta-${reciterKey}`);
+    const total = 114;
+    let completed = 0;
+    let failed = 0;
+    let pointer = 0;
+
+    activeReciterDownloads[reciterKey] = { done: 0, pct: 0 };
+    setB2PButtonState(btn, 'loading', 0, `0/${total}`);
+    showToast(`بدء تحميل المصحف بصوت ${rec.shortName}...`);
+
+    try {
+        const cache = await caches.open(WESALUK_AUDIO_CACHE);
+        const queue = Array.from({ length: total }, (_, i) => ({
+            num: i + 1,
+            url: `${rec.baseUrl}${String(i + 1).padStart(3, '0')}.mp3`
+        }));
+
+        const CONCURRENCY = 4;
+        const worker = async () => {
+            while (pointer < total) {
+                const item = queue[pointer++];
+                try {
+                    const existing = await cache.match(item.url);
+                    if (!existing) {
+                        const res = await fetch(item.url);
+                        if (res && (res.ok || res.type === 'opaque')) {
+                            await cache.put(item.url, res);
+                        } else {
+                            failed++;
+                        }
+                    }
+                } catch (err) {
+                    failed++;
+                }
+
+                completed++;
+                const pct = Math.min(100, Math.round((completed / total) * 100));
+                activeReciterDownloads[reciterKey] = { done: completed, pct };
+                setB2PButtonState(btn, 'loading', pct, `${completed}/${total}`);
+                if (metaEl) {
+                    metaEl.textContent = `جاري الحفظ: ${completed} / ${total} سورة (${pct}%)`;
+                }
+            }
+        };
+
+        await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
+        if (failed === 0) {
+            setB2PButtonState(btn, 'done', 100, `${total}/${total}`);
+            if (metaEl) {
+                metaEl.textContent = 'محفوظ بالكامل (114 / 114 سورة)';
+                metaEl.classList.remove('text-slate-500', 'dark:text-slate-400');
+                metaEl.classList.add('text-emerald-600', 'dark:text-emerald-400');
+            }
+            showToast(`تم حفظ المصحف كاملاً بصوت ${rec.shortName} ✓`);
+        } else {
+            const savedCount = total - failed;
+            setB2PButtonState(btn, 'idle');
+            const labelSpan = btn?.querySelector('.b2p-label span');
+            if (labelSpan) labelSpan.textContent = 'استكمال';
+            if (metaEl) {
+                metaEl.textContent = `${savedCount} / ${total} سورة محفوظة (${failed} تعذر)`;
+            }
+            showToast(`تم حفظ ${savedCount} سورة من ${rec.shortName} — اضغط استكمال لإعادة المحاولة`);
+        }
+    } catch (e) {
+        setB2PButtonState(btn, 'error');
+        showToast(`تعذر إكمال تحميل تلاوات ${rec.shortName}`);
+    } finally {
+        delete activeReciterDownloads[reciterKey];
+        await updateOfflineStatusUI();
+    }
+}
+
+async function downloadAllRecitersFromMenu(btnEl) {
+    if (isDownloadingAllRecitersAudio) return;
+    if (!navigator.onLine) {
+        showToast('أنت غير متصل بالإنترنت حالياً؛ اتصل بالشبكة لإتمام التحميل');
+        return;
+    }
+    const keys = Object.keys(recitersData);
+    isDownloadingAllRecitersAudio = true;
+    const totalAll = keys.length * 114;
+    let doneAll = 0;
+
+    setB2PButtonState(btnEl, 'loading', 0, `0/${totalAll}`);
+    try {
+        for (const key of keys) {
+            const rowBtn = document.getElementById(`b2pReciterBtn-${key}`);
+            await downloadSingleReciterAudio(key, rowBtn);
+            doneAll += 114;
+            const pctAll = Math.min(100, Math.round((doneAll / totalAll) * 100));
+            setB2PButtonState(btnEl, 'loading', pctAll, `${doneAll}/${totalAll}`);
+        }
+        const counts = await countCachedSurahsByReciter();
+        const actualSaved = Object.values(counts).reduce((a, b) => a + b, 0);
+        if (actualSaved >= totalAll) {
+            setB2PButtonState(btnEl, 'done', 100, `${totalAll}/${totalAll}`);
+            showToast('تم حفظ جميع التلاوات أوفلاين بنجاح ✓');
+        } else {
+            setB2PButtonState(btnEl, 'idle');
+            showToast(`تم حفظ ${actualSaved} من ${totalAll} سورة — اضغط استكمال للمتبقي`);
+        }
+    } finally {
+        isDownloadingAllRecitersAudio = false;
+        await updateOfflineStatusUI();
+    }
+}
+
+// --- 3. Background / Closed-App Notification Schedule Sync ---
+async function syncNotificationScheduleToSW() {
+    try {
+        const m = muezzinSounds[currentMuezzinKey] || muezzinSounds.mishary;
+        const payload = {
+            updatedAt: Date.now(),
+            adhanEnabled: Boolean(wesalukExtras?.adhanNotifEnabled !== false),
+            muezzinKey: currentMuezzinKey || 'mishary',
+            muezzinName: m?.name || 'المؤذن',
+            regionKey: currentPrayerRegionKey || 'jabriya',
+            timings: Object.assign({}, currentPrayerTimings || {}),
+            alarms: (wesalukExtras && wesalukExtras.alarms) ? JSON.parse(JSON.stringify(wesalukExtras.alarms)) : {}
+        };
+
+        // 1. Persist schedule in IndexedDB so Service Worker can read it while app is closed
+        await offlineDBPut('kv', { key: 'notif_schedule', value: payload });
+
+        // 2. Notify active Service Worker
+        if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && reg.active) {
+                reg.active.postMessage({ type: 'SYNC_NOTIFICATION_SCHEDULE', payload });
+            }
+
+            // 3. Register Periodic Background Sync (Android Chrome installed PWAs)
+            if (reg && 'periodicSync' in reg && typeof reg.periodicSync.register === 'function') {
+                try {
+                    const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+                    if (status.state === 'granted') {
+                        await reg.periodicSync.register('wesalak-prayer-check', {
+                            minInterval: 15 * 60 * 1000
+                        });
+                    }
+                } catch (e) {}
+            }
+
+            // 4. Schedule exact Notification Triggers when supported by browser/WebView
+            if (reg && typeof window.TimestampTrigger === 'function' && 'Notification' in window && Notification.permission === 'granted') {
+                const now = Date.now();
+                const scheduleTrigger = async (title, body, hhmm, tag, isAdhan) => {
+                    if (!hhmm || !hhmm.includes(':')) return;
+                    const [hh, mm] = hhmm.split(':').map(Number);
+                    const target = new Date();
+                    target.setHours(hh, mm, 0, 0);
+                    if (target.getTime() <= now) {
+                        target.setDate(target.getDate() + 1);
+                    }
+                    try {
+                        await reg.showNotification(title, {
+                            body,
+                            icon: './icon-192.png',
+                            badge: './badge-96.png',
+                            dir: 'rtl',
+                            lang: 'ar',
+                            tag,
+                            renotify: true,
+                            showTrigger: new window.TimestampTrigger(target.getTime()),
+                            vibrate: isAdhan ? [220, 100, 220, 100, 220] : [140, 80, 140]
+                        });
+                    } catch (e) {}
+                };
+
+                if (payload.adhanEnabled && payload.muezzinKey !== 'silent' && payload.timings) {
+                    const pNames = {
+                        Fajr: 'صلاة الفجر',
+                        Dhuhr: 'صلاة الظهر',
+                        Asr: 'صلاة العصر',
+                        Maghrib: 'صلاة المغرب',
+                        Isha: 'صلاة العشاء'
+                    };
+                    for (const [pk, pl] of Object.entries(pNames)) {
+                        await scheduleTrigger(
+                            `وصالك • ${pl}`,
+                            `حان الآن موعد ${pl} — بصوت ${payload.muezzinName}`,
+                            payload.timings[pk],
+                            `wesaluk-adhan-trig-${pk}`,
+                            true
+                        );
+                    }
+                }
+                if (payload.alarms) {
+                    for (const [ak, ac] of Object.entries(payload.alarms)) {
+                        if (ac && ac.enabled && ac.time) {
+                            await scheduleTrigger(
+                                `وصالك • ${ac.title || 'تذكير'}`,
+                                ac.body || 'حان وقت الذكر والورد اليومي',
+                                ac.time,
+                                `wesaluk-alarm-trig-${ak}`,
+                                false
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    } catch (e) {}
+}
+
+// Hook saveWesalukExtras & prayer time updates so schedule stays synced
+if (typeof saveWesalukExtras === 'function') {
+    const _origSaveExtras = saveWesalukExtras;
+    saveWesalukExtras = function() {
+        const res = _origSaveExtras.apply(this, arguments);
+        syncNotificationScheduleToSW();
+        return res;
+    };
+}
+
+if (typeof loadPrayerTimes === 'function') {
+    const _origLoadPrayerTimes = loadPrayerTimes;
+    loadPrayerTimes = async function() {
+        const res = await _origLoadPrayerTimes.apply(this, arguments);
+        syncNotificationScheduleToSW();
+        return res;
+    };
+}
+
+// Initialize Tab Pill Slide + dynamic count + SW notification sync on load
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => updateBottomNavActivePill(true), 60);
+    setTimeout(() => updateBottomNavActivePill(true), 280);
+    const hubBadge = document.getElementById('recitationHubCountBadge');
+    if (hubBadge) hubBadge.textContent = `${Object.keys(recitersData).length} قراء`;
+    setTimeout(() => syncNotificationScheduleToSW(), 1200);
+});
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+        syncNotificationScheduleToSW();
+    } else if (document.visibilityState === 'visible') {
+        updateBottomNavActivePill(true);
+    }
+});
+
+
+
+/* =========================================================================
+   Android / Samsung Hardware Back Button History Manager
+   Always steps back one layer at a time -> ends at Prayers -> NEVER exits app
+   ========================================================================= */
+(function initWesalakBackButtonTrap() {
+    let handlingBack = false;
+    const GUARD_STATE = { wesalakGuard: true };
+
+    function pushGuardIfNeeded() {
+        try {
+            window.history.pushState({ wesalakGuard: true, ts: Date.now() }, '');
+        } catch (e) {}
+    }
+
+    function isModalVisible(id) {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+    }
+
+    function closeTopmostOverlay() {
+        // 1. Origin-Aware reciter download menu
+        const originMenu = document.getElementById('reciterDownloadOriginMenu');
+        if (originMenu && originMenu.classList.contains('is-open')) {
+            if (typeof closeReciterDownloadMenu === 'function') closeReciterDownloadMenu();
+            return true;
+        }
+        // 2. Modals ordered from highest z-index down
+        const modalClosers = [
+            ['wirdBookmarksModal', 'closeWirdBookmarksModal'],
+            ['wesalukAlertModal', 'closeWesalukAlert'],
+            ['khatmaDuaModal', 'closeKhatmaDuaModal'],
+            ['newKhatmaModal', 'closeNewKhatmaModal'],
+            ['qiblaModal', 'closeQiblaModal'],
+            ['verseTafsirModal', 'closeVerseTafsirModal'],
+            ['verseContextModal', 'closeVerseContextModal'],
+            ['tasbihModal', 'closeTasbihModal'],
+            ['settingsModal', 'closeSettingsModal']
+        ];
+        for (const [id, fnName] of modalClosers) {
+            if (isModalVisible(id)) {
+                const fn = window[fnName];
+                if (typeof fn === 'function') {
+                    fn();
+                } else {
+                    const el = document.getElementById(id);
+                    if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function stepBackOneLayer() {
+        // First close any open menu or modal
+        if (closeTopmostOverlay()) return;
+
+        // Check active tab
+        const cur = (typeof currentTabName === 'string' && currentTabName) ? currentTabName : 'prayers';
+
+        // Handle Mushaf fullscreen exit back to its return tab
+        if (cur === 'mushaf' || (typeof isMushafFullscreen !== 'undefined' && isMushafFullscreen)) {
+            if (typeof exitMushafFullscreen === 'function') {
+                exitMushafFullscreen();
+            } else {
+                switchTab(typeof mushafReturnTab === 'string' ? mushafReturnTab : 'index');
+            }
+            return;
+        }
+
+        // Sub-screens step back to their parent hub
+        if (cur === 'quran-audio' || cur === 'hifz') {
+            switchTab('recitation');
+            return;
+        }
+        if (cur === 'duas' || cur === 'hadith') {
+            switchTab('azkar');
+            return;
+        }
+        if (cur === 'prayer-settings') {
+            switchTab('prayers');
+            return;
+        }
+
+        // Azkar detail view steps back to Azkar hub first
+        const azkarDetail = document.getElementById('azkarDetailView');
+        if (cur === 'azkar' && azkarDetail && !azkarDetail.classList.contains('hidden')) {
+            if (typeof backToAzkarHub === 'function') {
+                backToAzkarHub();
+                return;
+            }
+        }
+
+        // Any other main tab goes to Prayers (the home screen)
+        if (cur !== 'prayers') {
+            switchTab('prayers');
+            return;
+        }
+
+        // Already on Prayers with nothing open -> stay here cleanly!
+    }
+
+    // Seed initial guard stack so even first Back press is captured
+    try {
+        window.history.replaceState({ wesalakRoot: true }, '');
+        pushGuardIfNeeded();
+        pushGuardIfNeeded();
+    } catch (e) {}
+
+    // Also re-arm guard on first user touch/click (required by Chrome back-button gesture policy)
+    let armedOnce = false;
+    const armGuard = () => {
+        if (armedOnce) return;
+        armedOnce = true;
+        pushGuardIfNeeded();
+    };
+    window.addEventListener('pointerdown', armGuard, { passive: true, capture: true });
+
+    window.addEventListener('popstate', () => {
+        if (handlingBack) return;
+        handlingBack = true;
+        try {
+            stepBackOneLayer();
+        } catch (e) {}
+        // Always re-push guard state so pressing Back 1000 times NEVER leaves the app!
+        pushGuardIfNeeded();
+        setTimeout(() => { handlingBack = false; }, 60);
+    });
+})();
+
+
+
+/* =========================================================================
+   Web Push (VAPID) Server Client — Real Closed-App Notifications
+   ========================================================================= */
+const WESALAK_PUSH_SERVER_KEY = 'wesalak_push_server_url_v1';
+const WESALAK_PUSH_ENDPOINT_KEY = 'wesalak_push_endpoint_v1';
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+}
+
+function getPushServerUrl() {
+    return (localStorage.getItem(WESALAK_PUSH_SERVER_KEY) || '').trim().replace(/\/+$/, '');
+}
+
+function updateWebPushUI(connected, labelText) {
+    const badge = document.getElementById('webPushStatusBadge');
+    const testBtn = document.getElementById('webPushTestBtn');
+    const connectBtn = document.getElementById('webPushConnectBtn');
+    if (badge) {
+        badge.textContent = labelText || (connected ? 'متصل ✓' : 'غير متصل');
+        badge.className = connected
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+    }
+    if (testBtn) testBtn.classList.toggle('hidden', !connected);
+    if (connectBtn) {
+        const sp = connectBtn.querySelector('span');
+        if (sp) sp.textContent = connected ? 'تحديث الربط' : 'ربط وتفعيل الإشعارات';
+    }
+}
+
+async function syncScheduleToPushServer(explicitPayload) {
+    const serverUrl = getPushServerUrl();
+    if (!serverUrl || !('serviceWorker' in navigator)) return;
+    try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (!sub) return;
+        const m = muezzinSounds[currentMuezzinKey] || muezzinSounds.mishary;
+        const schedule = explicitPayload || {
+            adhanEnabled: Boolean(wesalukExtras?.adhanNotifEnabled !== false),
+            muezzinKey: currentMuezzinKey || 'mishary',
+            muezzinName: m?.name || 'المؤذن',
+            regionKey: currentPrayerRegionKey || 'jabriya',
+            timings: Object.assign({}, currentPrayerTimings || {}),
+            alarms: (wesalukExtras && wesalukExtras.alarms) ? JSON.parse(JSON.stringify(wesalukExtras.alarms)) : {}
+        };
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kuwait';
+        await fetch(`${serverUrl}/api/subscribe`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscription: sub.toJSON(), schedule, timezone: tz })
+        });
+    } catch (e) {}
+}
+
+async function connectWebPushServer() {
+    const input = document.getElementById('webPushServerUrlInput');
+    const serverUrl = (input?.value || '').trim().replace(/\/+$/, '');
+    if (!serverUrl || !/^https?:\/\//i.test(serverUrl)) {
+        showToast('أدخل رابط سيرفر صالح يبدأ بـ https://');
+        return;
+    }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showToast('متصفحك لا يدعم إشعارات الخلفية Web Push');
+        return;
+    }
+
+    try {
+        let perm = Notification.permission;
+        if (perm === 'default') perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+            showToast('يجب السماح بإذن الإشعارات أولاً');
+            return;
+        }
+
+        updateWebPushUI(false, 'جاري الربط...');
+        const keyRes = await fetch(`${serverUrl}/api/vapid-public-key`);
+        if (!keyRes.ok) throw new Error('Failed to fetch VAPID key');
+        const { publicKey } = await keyRes.json();
+        if (!publicKey) throw new Error('Missing VAPID publicKey');
+
+        const reg = await navigator.serviceWorker.ready;
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+            sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
+        }
+
+        localStorage.setItem(WESALAK_PUSH_SERVER_KEY, serverUrl);
+        localStorage.setItem(WESALAK_PUSH_ENDPOINT_KEY, sub.endpoint);
+
+        await syncScheduleToPushServer();
+        updateWebPushUI(true, 'متصل ✓');
+        showToast('تم ربط خادم إشعارات الخلفية بنجاح! جرّب زر اختبار ✓');
+    } catch (e) {
+        updateWebPushUI(false, 'فشل الربط');
+        showToast('تعذر الاتصال بالسيرفر — تأكد من صحة الرابط وتشغيل push-server');
+    }
+}
+
+async function sendTestWebPush() {
+    const serverUrl = getPushServerUrl();
+    const endpoint = localStorage.getItem(WESALAK_PUSH_ENDPOINT_KEY) || '';
+    if (!serverUrl || !endpoint) {
+        showToast('اربط السيرفر أولاً قبل الاختبار');
+        return;
+    }
+    try {
+        const res = await fetch(`${serverUrl}/api/test-push`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+            showToast('تم إرسال إشعار اختبار حقيقي من السيرفر ✓');
+        } else {
+            showToast('تعذر إرسال الإشعار التجريبي — اضغط تحديث الربط');
+        }
+    } catch (e) {
+        showToast('تعذر الوصول للسيرفر حالياً');
+    }
+}
+
+// Auto-sync to Push server whenever local SW schedule syncs
+if (typeof syncNotificationScheduleToSW === 'function') {
+    const _origSyncLocal = syncNotificationScheduleToSW;
+    syncNotificationScheduleToSW = async function() {
+        const res = await _origSyncLocal.apply(this, arguments);
+        syncScheduleToPushServer();
+        return res;
+    };
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    const savedUrl = getPushServerUrl();
+    const input = document.getElementById('webPushServerUrlInput');
+    if (input && savedUrl) input.value = savedUrl;
+    if (savedUrl && localStorage.getItem(WESALAK_PUSH_ENDPOINT_KEY)) {
+        updateWebPushUI(true, 'متصل ✓');
+    }
+});
