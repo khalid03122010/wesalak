@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'wesalak-assets-v34';
+const STATIC_CACHE = 'wesalak-assets-v36';
 const AUDIO_CACHE_PREFIX = 'wesaluk-audio';
 const CORE_FILES = [
   './',

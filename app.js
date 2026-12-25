@@ -2,7 +2,7 @@
            1. محرك العمل بدون إنترنت المتكامل (Service Worker + IndexedDB + Cache API)
            ========================================================================= */
         const WESALUK_OFFLINE_DB_NAME = 'wesaluk_offline_vault_v1';
-        const WESALUK_CACHE_NAME = 'wesalak-assets-v34';
+        const WESALUK_CACHE_NAME = 'wesalak-assets-v36';
         const WESALUK_AUDIO_CACHE = 'wesaluk-audio-v1';
         let wesalukOfflineDB = null;
         let deferredInstallPrompt = null;
@@ -437,12 +437,12 @@
 
         const recitersData = {
             yasser: { name: "الشيخ ياسر الدوسري", shortName: "ياسر الدوسري", sub: "اختر السورة للاستماع المباشر أو حفظها أوفلاين (رواية حفص عن عاصم)", baseUrl: "https://server11.mp3quran.net/yasser/", ayahFolder: "Yasser_Ad-Dussary_128kbps" },
-            luhaidan: { name: "الشيخ محمد اللحيدان", shortName: "محمد اللحيدان", sub: "تلاوة خاشعة بصوت الشيخ محمد اللحيدان (رواية حفص عن عاصم)", baseUrl: "https://server8.mp3quran.net/lhdan/", ayahFolder: "Muhsin_Al_Qasim_192kbps" },
-            alafasy: { name: "الشيخ مشاري راشد العفاسي", shortName: "مشاري العفاسي", sub: "المصحف المرتل بصوت الشيخ مشاري العفاسي (رواية حفص عن عاصم)", baseUrl: "https://server8.mp3quran.net/afs/", ayahFolder: "Alafasy_128kbps" },
+            luhaidan: { name: "الشيخ محمد اللحيدان", shortName: "محمد اللحيدان", sub: "تلاوة خاشعة بصوت الشيخ محمد اللحيدان (رواية حفص عن عاصم)", baseUrl: "https://server8.mp3quran.net/lhdan/", ayahFolder: null, ayahFallbackFolder: "Yasser_Ad-Dussary_128kbps" },
+            wadee: { name: "الشيخ وديع اليمني", shortName: "وديع اليمني", sub: "المصحف المرتل بصوت الشيخ وديع اليمني (رواية حفص عن عاصم)", baseUrl: "https://server6.mp3quran.net/wdee3/", ayahFolder: null, ayahFallbackFolder: "Yasser_Ad-Dussary_128kbps" },
             maher: { name: "الشيخ ماهر المعيقلي", shortName: "ماهر المعيقلي", sub: "المصحف المرتل بصوت الشيخ ماهر المعيقلي (رواية حفص عن عاصم)", baseUrl: "https://server12.mp3quran.net/maher/", ayahFolder: "MaherAlMuaiqly128kbps" },
             nasser: { name: "الشيخ ناصر القطامي", shortName: "ناصر القطامي", sub: "تلاوات مختارة بصوت الشيخ ناصر القطامي (رواية حفص عن عاصم)", baseUrl: "https://server6.mp3quran.net/qtm/", ayahFolder: "Nasser_Alqatami_128kbps" },
             minshawi: { name: "الشيخ محمد صديق المنشاوي", shortName: "المنشاوي", sub: "المصحف المرتل بصوت الشيخ محمد صديق المنشاوي رحمه الله", baseUrl: "https://server10.mp3quran.net/minsh/", ayahFolder: "Minshawy_Murattal_128kbps" },
-            hassan_saleh: { name: "الشيخ حسن صالح", shortName: "حسن صالح", sub: "المصحف المرتل بصوت الشيخ حسن صالح (رواية حفص عن عاصم)", baseUrl: "https://server16.mp3quran.net/h_saleh/Rewayat-Hafs-A-n-Assem/", ayahFolder: "Alafasy_128kbps", ayahFallbackFolder: "Alafasy_128kbps" }
+            hassan_saleh: { name: "الشيخ حسن صالح", shortName: "حسن صالح", sub: "المصحف المرتل بصوت الشيخ حسن صالح (رواية حفص عن عاصم)", baseUrl: "https://server16.mp3quran.net/h_saleh/Rewayat-Hafs-A-n-Assem/", ayahFolder: null, ayahFallbackFolder: "Yasser_Ad-Dussary_128kbps" }
         };
 
         const prayerRegions = {
@@ -1863,7 +1863,7 @@
 
             const reciter = recitersData[currentReciter] || recitersData.yasser;
             const folder = reciter.ayahFolder || 'Yasser_Ad-Dussary_128kbps';
-            const fallbackFolder = reciter.ayahFallbackFolder || 'Alafasy_128kbps';
+            const fallbackFolder = reciter.ayahFallbackFolder || 'Yasser_Ad-Dussary_128kbps';
             const sPad = String(surahNum).padStart(3, '0');
             const aPad = String(ayahNum).padStart(3, '0');
             const primaryUrl = `https://everyayah.com/data/${folder}/${sPad}${aPad}.mp3`;
@@ -6908,37 +6908,28 @@ async function renderReciterDownloadMenu() {
 }
 
 function positionOriginAwareMenu(triggerBtn, menuPanel) {
-    if (!triggerBtn || !menuPanel) return;
-    const rect = triggerBtn.getBoundingClientRect();
+    if (!menuPanel) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const menuWidth = Math.min(360, vw - 28);
-    const estHeight = Math.min(vh * 0.72, 480);
+    const menuWidth = Math.min(380, vw - 28);
+    const estHeight = Math.min(vh * 0.76, 540);
+    const panelLeft = (vw - menuWidth) / 2;
+    const panelTop = (vh - estHeight) / 2;
 
-    // Horizontal positioning clamped safely inside viewport
-    const triggerCenterX = rect.left + rect.width / 2;
-    let left = triggerCenterX - menuWidth / 2;
-    left = Math.max(14, Math.min(vw - menuWidth - 14, left));
-
-    // Prefer opening above the button if there is less space below
-    const spaceBelow = vh - rect.bottom - 16;
-    const spaceAbove = rect.top - 16;
-    let top;
-    let originY;
-    if (spaceBelow < estHeight && spaceAbove > spaceBelow) {
-        top = Math.max(16, rect.top - estHeight - 10);
-        originY = Math.min(estHeight, rect.top - top);
-    } else {
-        top = Math.min(vh - estHeight - 16, rect.bottom + 10);
-        originY = 0;
-    }
-
-    const originX = Math.max(16, Math.min(menuWidth - 16, triggerCenterX - left));
-
+    // Always place menu centered in the viewport
     menuPanel.style.width = `${menuWidth}px`;
-    menuPanel.style.left = `${left}px`;
-    menuPanel.style.top = `${top}px`;
-    menuPanel.style.transformOrigin = `${originX}px ${originY}px`;
+    menuPanel.style.left = '50%';
+    menuPanel.style.top = '50%';
+
+    // Compute transform-origin relative to the clicked trigger button for smooth Origin-Aware bloom
+    if (triggerBtn) {
+        const rect = triggerBtn.getBoundingClientRect();
+        const originX = Math.max(24, Math.min(menuWidth - 24, (rect.left + rect.width / 2) - panelLeft));
+        const originY = Math.max(24, Math.min(estHeight - 24, (rect.top + rect.height / 2) - panelTop));
+        menuPanel.style.transformOrigin = `${originX}px ${originY}px`;
+    } else {
+        menuPanel.style.transformOrigin = 'center center';
+    }
 }
 
 async function toggleReciterDownloadMenu(event) {
@@ -7525,3 +7516,166 @@ window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => connectWebPushServer().catch(() => {}), 2200);
     }
 });
+
+
+
+/* =========================================================================
+   Audio Coordination + Reciter Migration + Full MediaSession Controls
+   ========================================================================= */
+(function initAudioAndMediaSessionFixes() {
+    // 1. Migrate saved reciter if user previously had 'alafasy'
+    try {
+        if (typeof currentReciter !== 'undefined' && (currentReciter === 'alafasy' || !recitersData[currentReciter])) {
+            currentReciter = recitersData.wadee ? 'wadee' : 'yasser';
+            if (typeof saveAppState === 'function') saveAppState();
+        }
+    } catch (e) {}
+
+    let _resumeSurahAfterVerse = false;
+
+    function pauseVerseAudioIfPlaying() {
+        const vAudio = document.getElementById('mushafVerseAudioPlayer');
+        if (vAudio && !vAudio.paused) {
+            try { vAudio.pause(); } catch (e) {}
+            _resumeSurahAfterVerse = false;
+        }
+    }
+
+    function resumeSurahIfDeferred() {
+        if (!_resumeSurahAfterVerse) return;
+        _resumeSurahAfterVerse = false;
+        const qAudio = document.getElementById('quranAudioElement');
+        if (qAudio && qAudio.src && qAudio.paused) {
+            const p = qAudio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    if (typeof isPlaying !== 'undefined') isPlaying = true;
+                    if (typeof updatePlayButtonUI === 'function') updatePlayButtonUI();
+                }).catch(() => {});
+            }
+        }
+    }
+
+    // 2. Patch verse playback: pause surah while verse plays, resume surah when verse ends, show honest toast if reciter has no ayah-by-ayah audio
+    function attachVerseAudioGuards() {
+        const vAudio = document.getElementById('mushafVerseAudioPlayer');
+        const qAudio = document.getElementById('quranAudioElement');
+
+        if (vAudio && !vAudio._wesalakOverlapWired) {
+            vAudio._wesalakOverlapWired = true;
+            vAudio.addEventListener('play', () => {
+                if (qAudio && !qAudio.paused) {
+                    _resumeSurahAfterVerse = true;
+                    try { qAudio.pause(); } catch (e) {}
+                }
+            });
+            vAudio.addEventListener('ended', () => {
+                setTimeout(resumeSurahIfDeferred, 120);
+            });
+        }
+
+        if (qAudio && !qAudio._wesalakMediaWired) {
+            qAudio._wesalakMediaWired = true;
+            qAudio.addEventListener('play', () => {
+                pauseVerseAudioIfPlaying();
+                if (typeof isPlaying !== 'undefined') isPlaying = true;
+                if (typeof updatePlayButtonUI === 'function') updatePlayButtonUI();
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+                }
+                if (typeof updateWesalukMediaSession === 'function') {
+                    const sTitle = document.getElementById('currentSurahTitle')?.textContent || (surahsList[currentSurahIndex] ? `سورة ${surahsList[currentSurahIndex]}` : 'تلاوة قرآنية');
+                    const rName = recitersData[currentReciter]?.name || 'وصالك';
+                    updateWesalukMediaSession(sTitle, rName, 'وصالك • التلاوات الصوتية');
+                }
+            });
+            qAudio.addEventListener('pause', () => {
+                if (!_resumeSurahAfterVerse) {
+                    if (typeof isPlaying !== 'undefined') isPlaying = false;
+                    if (typeof updatePlayButtonUI === 'function') updatePlayButtonUI();
+                    if ('mediaSession' in navigator) {
+                        try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+                    }
+                }
+            });
+        }
+    }
+
+    // Inform user honestly when a selected reciter has no verse-by-verse audio on EveryAyah
+    if (typeof playSearchVerseHighlightAndAudio === 'function') {
+        const _origPlayVerse = playSearchVerseHighlightAndAudio;
+        playSearchVerseHighlightAndAudio = function(verseKey, forcePlay = false) {
+            attachVerseAudioGuards();
+            const rec = recitersData[currentReciter];
+            if (forcePlay && rec && !rec.ayahFolder) {
+                showToast(`التلاوة آية بآية غير متوفرة بصوت ${rec.shortName} — تم التشغيل بصوت ياسر الدوسري`);
+            }
+            return _origPlayVerse.apply(this, arguments);
+        };
+    }
+
+    // 3. Register full Android notification bar / lock-screen Media Session handlers
+    function registerMediaSessionHandlers() {
+        if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setActionHandler !== 'function') return;
+        const safeSet = (action, fn) => {
+            try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+        };
+
+        safeSet('play', () => {
+            pauseVerseAudioIfPlaying();
+            const qAudio = document.getElementById('quranAudioElement');
+            if (!qAudio) return;
+            if (!qAudio.src && typeof setSurahAudio === 'function') {
+                setSurahAudio(typeof currentSurahIndex === 'number' ? currentSurahIndex : 0, true);
+                return;
+            }
+            const p = qAudio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    isPlaying = true;
+                    updatePlayButtonUI();
+                    try { navigator.mediaSession.playbackState = 'playing'; } catch (e) {}
+                }).catch(() => {});
+            }
+        });
+
+        safeSet('pause', () => {
+            const qAudio = document.getElementById('quranAudioElement');
+            if (qAudio && !qAudio.paused) {
+                qAudio.pause();
+            }
+            pauseVerseAudioIfPlaying();
+            isPlaying = false;
+            updatePlayButtonUI();
+            try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
+        });
+
+        safeSet('stop', () => {
+            const qAudio = document.getElementById('quranAudioElement');
+            if (qAudio) {
+                qAudio.pause();
+                qAudio.currentTime = 0;
+            }
+            pauseVerseAudioIfPlaying();
+            isPlaying = false;
+            updatePlayButtonUI();
+            try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+        });
+
+        safeSet('nexttrack', () => {
+            if (typeof nextSurah === 'function') nextSurah();
+        });
+
+        safeSet('previoustrack', () => {
+            if (typeof prevSurah === 'function') prevSurah();
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        attachVerseAudioGuards();
+        registerMediaSessionHandlers();
+    });
+    // Also run right away in case DOM is already parsed
+    attachVerseAudioGuards();
+    registerMediaSessionHandlers();
+})();

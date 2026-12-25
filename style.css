@@ -507,8 +507,8 @@ header {
     left: 0;
     width: 64px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, 0.13);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     box-shadow: none;
     pointer-events: none;
     z-index: 0;
@@ -568,21 +568,23 @@ header {
 
 .origin-menu-panel {
     position: fixed;
+    top: 50%;
+    left: 50%;
     z-index: 90;
-    width: min(360px, calc(100vw - 28px));
-    max-height: min(72vh, 520px);
+    width: min(380px, calc(100vw - 28px));
+    max-height: min(76vh, 540px);
     display: flex;
     flex-direction: column;
-    border-radius: 22px;
+    border-radius: 24px;
     background: #ffffff;
     border: 1px solid rgba(13, 148, 136, 0.26);
-    box-shadow: 0 22px 50px -12px rgba(2, 44, 34, 0.32), 0 4px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 24px 56px -12px rgba(2, 44, 34, 0.36), 0 6px 18px rgba(0, 0, 0, 0.10);
     overflow: hidden;
     opacity: 0;
-    transform: scale(0.35);
+    transform: translate(-50%, -50%) scale(0.35);
     filter: blur(4px);
     pointer-events: none;
-    transform-origin: top center;
+    transform-origin: center center;
     transition:
         transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.22s ease,
@@ -598,7 +600,7 @@ header {
 
 .origin-menu-panel.is-open {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(-50%, -50%) scale(1);
     filter: blur(0);
     pointer-events: auto;
 }
